@@ -1,3 +1,5 @@
+> **仓库现状**：本目录没有 `core/`、`codex/`、`protocols/`、`aesthetic/`、`constants/`、`kb-templates/`。下面的目录树是设计说明，不是本仓库已经包含的文件。`examples/mini-volume/` 只有 README。Codex 插件只安装指令入口，见 `codex-marketplace/plugins/tianming-novel-system/`。
+
 ## 💬 交流群
 
 - [点击链接加入群聊【天命-智能创作（BUG收集）】](https://qm.qq.com/q/YWivpFjKou)

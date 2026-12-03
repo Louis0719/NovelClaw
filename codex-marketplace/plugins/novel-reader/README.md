@@ -32,6 +32,10 @@ codex plugin marketplace add https://github.com/Louis0719/NovelClaw --sparse cod
 codex plugin add novel-reader@novelclaw-marketplace
 ```
 
+## 脚本
+
+插件内路径：`skills/novel-reader/novel_reader.py`（相对插件根目录）。内容与仓库 `skills/novel-reader/novel_reader.py` 相同，未改逻辑。依赖见上方 Playwright 安装。
+
 ## 使用示例
 
 - 抓取《xxx》最新50章

@@ -6,6 +6,8 @@
 
 墨枢（mòshū）是中文网文爆款写作的多Agent协同系统，专注于番茄/七猫/17K等平台的爆款方法论与去AI味润色。
 
+版本 **2.2.1**（仓库 Release v0.3.1）。隐私说明：[PRIVACY.md](https://github.com/Louis0719/NovelClaw/blob/main/PRIVACY.md)。
+
 ## 能力清单
 
 - 🏗️ **多Agent协同**：建筑师/写手/验证/审计四角色分离

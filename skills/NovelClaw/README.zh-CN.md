@@ -143,8 +143,9 @@ MultiAgent http://localhost:8011/dashboard
 
 ## 路线图
 
-- [x] **v0.3.1** — Moshu 成本控制（Haiku 打分模式，降本 90%）
+- [x] **v0.3.1** — Moshu 成本控制（Haiku 打分模式，降本 90%；marketplace moshu 2.2.1）
 - [x] **v0.3.0** — Moshu 去 AI 味升级（5 大新能力 + 全量 bug 修复）
+- [x] **v0.2.1** — Codex 安装文档补坑
 - [x] **v0.2.0** — Codex Plugin 兼容首发（moshu / novel-reader / tianming 三插件）
 - [ ] **v1.0** — 番茄/七猫平台数据对接，爆款榜实时分析
 - [ ] **v1.1** — 多人协作模式（工作室版）

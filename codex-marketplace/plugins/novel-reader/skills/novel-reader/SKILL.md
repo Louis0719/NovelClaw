@@ -26,6 +26,12 @@ metadata:
 
 用 Playwright 读取小说网站章节内容，支持去广告清洗。
 
+## 脚本位置
+
+实现脚本与本文件同目录：`novel_reader.py`。
+
+插件根目录下的路径是 `skills/novel-reader/novel_reader.py`。仓库里的同源文件在 `skills/novel-reader/novel_reader.py`，插件包内是同一份拷贝。在脚本所在目录运行下面的命令，或把 `novel_reader.py` 换成实际路径。
+
 ## 平台支持
 
 | 平台 | 状态 | 备注 |

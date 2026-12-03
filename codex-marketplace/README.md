@@ -52,7 +52,7 @@ codex plugin marketplace upgrade novelclaw-marketplace  # 升级整个 marketpla
 
 | 插件 | 版本 | 类别 | 简介 |
 |------|------|------|------|
-| **moshu** 墨枢 | 2.1.0 | Writing | 中文网文爆款写作 AI 搭档 |
+| **moshu** 墨枢 | 2.2.1 | Writing | 中文网文爆款写作 AI 搭档 |
 | **novel-reader** | 1.0.0 | Productivity | 国内小说网站内容抓取 |
 | **tianming-novel-system** 天命 | 1.0.0 | Writing | 长篇小说协同创作系统 |
 
@@ -63,16 +63,17 @@ codex plugin marketplace upgrade novelclaw-marketplace  # 升级整个 marketpla
 - 20项AI味自动检测标准
 - 9维度淘汰制评审 + 7维度雷达图
 - 番茄/七猫/17K爆款逻辑内嵌
+- v2.2.1 成本控制：Haiku 默认打分、模型选择表、token 追踪（仓库 Release v0.3.1；插件版本号与仓库 Release 不是同一个数）
 
 ### 📖 Novel Reader
 - Playwright 驱动 17K 主力站
 - 目录抓取 + 章节阅读 + 内容清洗
-- 适合素材收集/爆款拆解/风格采样
+- 插件内带有 `skills/novel-reader/novel_reader.py`（与仓库 `skills/novel-reader/novel_reader.py` 相同）
 
 ### 🌌 天命
-- 5件套知识库（《世界基石》《世界观规则》《角色档案》《档案事件》《文风样本》）
-- 大纲→草案→正文→体检→存档五阶段工作流
-- 解决跨章节世界观一致性、伏笔回收、节奏控制、文风稳定
+- 指令入口：大纲 → 规划 → 目录 → 草案 → 正文 → 体检 → 存档
+- 五份知识库文件由用户放在自己的项目里（《世界基石》《世界观规则》《角色档案》《档案事件》《文风样本》）
+- `core/`、`protocols/`、`kb-templates/` 等协议目录不在本仓库，插件不会装上这些文件
 
 ## 🛠️ 开发者
 
@@ -122,5 +123,7 @@ MIT
 ## 🔗 链接
 
 - 主仓库: https://github.com/Louis0719/NovelClaw
+- 隐私说明: https://github.com/Louis0719/NovelClaw/blob/main/PRIVACY.md
+- 变更记录: https://github.com/Louis0719/NovelClaw/blob/main/CHANGELOG.md
 - Codex CLI: https://github.com/openai/codex
 - 作者主页: https://github.com/Louis0719

@@ -1,0 +1,55 @@
+# Changelog
+
+Dates and summaries below come from the GitHub Releases and from commits on `main`. Plugin versions are the packages under `codex-marketplace/plugins/`. They do not use the same number as the repository release: release **v0.3.1** ships marketplace **moshu 2.2.1**, **novel-reader 1.0.0**, and **tianming-novel-system 1.0.0**.
+
+This repository’s marketplace is the self-hosted `novelclaw-marketplace` in `codex-marketplace/`. These notes do not describe an official Codex marketplace listing.
+
+## Unreleased
+
+Documentation and packaging on `main` after tag `v0.3.1` (no newer GitHub Release):
+
+- Align user-facing docs with release v0.3.1 and marketplace moshu 2.2.1. `skills/moshu/SKILL.md` and the two templates that skill cites now match the marketplace copies.
+- Add this changelog and a root `PRIVACY.md`. The moshu plugin `privacyPolicyURL` points at `PRIVACY.md` on `main`.
+- Copy the existing `skills/novel-reader/novel_reader.py` into the novel-reader plugin. No new site adapters.
+- Stop the tianming plugin skill from telling the agent to load `core/`, `codex/`, `protocols/`, `aesthetic/`, `constants/`, and `kb-templates/`. Those directories are not in this repository. The plugin version stays 1.0.0.
+
+Already on `main` after the v0.3.1 tag, before this packaging pass:
+
+- 2026-12-03 — Remove unrelated skills and add NovelClaw pytest CI (`skills/NovelClaw` only) (#6).
+- 2026-08-19 — Remove four root JS debug scripts; add the MIT `LICENSE`; bump the README version badge from v0.2.1 to v0.3.1.
+- 2026-08-17 — Expand the Chinese and English workbench READMEs (#4, #5).
+
+## [v0.3.1] — 2026-08-16
+
+[Release](https://github.com/Louis0719/NovelClaw/releases/tag/v0.3.1). Tag `v0.3.1` is commit `f90c958`. Marketplace moshu moves to **2.2.1**.
+
+- Haiku scoring mode, a model-choice table, and token fields on `world_state.json`.
+- Aggressive rewrites stay on Sonnet.
+- Release name: 墨枢 v0.3.1 · moshu v2.2.1 成本控制（降本 90%）.
+
+## [v0.3.0] — 2026-08-16
+
+[Release](https://github.com/Louis0719/NovelClaw/releases/tag/v0.3.0). Marketplace moshu **2.2.0**.
+
+- AI-taste score, 7-dimension radar, author style fingerprint, LLM-watermark checks, and human-reference rewrite.
+- Plugin templates and version fields fixed in that release.
+
+## [v0.2.1] — 2026-08-16
+
+[Release](https://github.com/Louis0719/NovelClaw/releases/tag/v0.2.1).
+
+- Codex install docs: CLI ≥ 0.142.5, `--sparse codex-marketplace`, Playwright, and upgrade commands.
+- Marketplace `authentication` must be `ON_INSTALL` or `ON_USE`, not `NONE`.
+
+## [v0.2.0] — 2026-08-16
+
+[Release](https://github.com/Louis0719/NovelClaw/releases/tag/v0.2.0).
+
+- First `codex-marketplace/` with moshu 2.1.0, novel-reader 1.0.0, and tianming-novel-system 1.0.0.
+- Workbench bugfixes called out in that release (`evaluator`/`judge` `KeyError`, partial JSON parsing, `max_tokens`).
+
+## [v0.1.0] — 2026-07-30
+
+[Release](https://github.com/Louis0719/NovelClaw/releases/tag/v0.1.0).
+
+- First public workbench release: multi-agent writing, de-AI checks, and local startup docs.
