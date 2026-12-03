@@ -1,0 +1,31 @@
+# Workbench tests only. Other skills keep their own suites out of this workflow.
+# To extend: add a step to the pytest job, or another job that stays inside
+# skills/NovelClaw. Do not point pytest at a different skill.
+
+name: NovelClaw tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  pytest:
+    name: pytest (skills/NovelClaw)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: skills/NovelClaw
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run workbench tests
+        run: pytest
