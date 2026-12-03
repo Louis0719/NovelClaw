@@ -32,6 +32,16 @@ env/
 *.pyc
 *.pyo
 
+# Native binaries and SQLite sidecars (runtime junk; do not recommit)
+*.dll
+*.exe
+*.pdb
+*.db-shm
+*.db-wal
+
+# Tool / render caches
+.cache/
+
 # Test
 .tox/
 .coverage
@@ -180,14 +190,16 @@ notes.md
 # 根目录杂项文件（按需排除）
 # =============================================================================
 
-# 图片和截图
-*.jpg
-*.jpeg
-*.png
-*.gif
-*.bmp
-*.ico
-*.webp
+# 图片和截图（仅根目录。assets/ 横幅和插件图标需要入库，不能用 *.png）
+/*.jpg
+/*.jpeg
+/*.png
+/*.gif
+/*.bmp
+/*.ico
+/*.webp
+!assets/*.png
+!codex-marketplace/**/*.png
 
 # 视频和音频
 *.mp4
@@ -206,21 +218,26 @@ notes.md
 *.xlsx
 *.pptx
 
-# Root-level markdown files (workspace-specific, not project docs)
-*.md
-!README.md
-!CHANGELOG.md
-!LICENSE.md
+# Root-level markdown files (workspace scratch docs, not project docs).
+# Anchored at / so skill SKILL.md, CHANGELOG.md, PRIVACY.md, and plugin docs
+# are not ignored. Root scratch notes still match.
+/*.md
+!/README.md
+!/CHANGELOG.md
+!/LICENSE.md
+!/PRIVACY.md
 !.gitkeep
-# Allow specific skill subprojects to ship supplementary docs on demand.
-# This is a narrow allowlist — do NOT generalize to skills/**/*.md without
-# first auditing what other .md files are currently being ignored.
+# Kept even though /*.md no longer matches nested docs, so a future
+# unanchored *.md cannot hide the workbench setup guide.
 !skills/NovelClaw/LOCAL_SETUP.md
+!codex-marketplace/**/*.md
 
-# JSON configs
-*.json
+# JSON configs (root only). Plugin manifests and skill _meta.json must stay addable.
+/*.json
 !package.json
 !.env.example
+!codex-marketplace/**/*.json
+!skills/**/_meta.json
 
 # 编译产物
 *.class
@@ -242,14 +259,14 @@ agency-agents-zh/
 fangshe-app/
 fangshe-web/
 
-# Root杂项文件
-package.json
-test-*.cjs
-test-*.mjs
-check_final.py
-expand_chapters.py
-x-mcp-*.js
-x-mcp-*.sh
+# Root杂项文件（锚定在仓库根，避免误伤 skill / 插件里的同名文件）
+/package.json
+/test-*.cjs
+/test-*.mjs
+/check_final.py
+/expand_chapters.py
+/x-mcp-*.js
+/x-mcp-*.sh
 
 # 业务项目（按需上传）
 higgs-textile-catalog/
@@ -257,27 +274,42 @@ migration/
 novel_study/
 novels/
 profiles/
-scripts/
+/scripts/
 social-auto-upload/
 xhs-mcp/
 .clawhub/
 
-# 🔥 白名单：项目内的 scripts/ 子目录（与上面「monorepo 自己的 scripts/」不同）
-# 历史教训：scripts/ 通配曾意外拦截 README.zh-CN.md、tests/check_json.py 等
-# 2026-08-17：解决 NovelClaw skill 的脚本提交问题
+# /scripts/ 只忽略仓库根的 scripts/。各 skill 自己的 scripts/ 需要入库。
+# 历史教训：未锚定的 scripts/ 曾拦截 README.zh-CN.md、tests/check_json.py，
+# 以及 novel-studio / novelclaw-core 等写作技能的脚本。
 !skills/NovelClaw/scripts/
+!skills/**/scripts/
 !skills/**/scripts/check_*.py
 !skills/**/tests/
 
 # 测试文件
 xhs-video-fetch.js
 
-# 中文名私人文件
-*[\344\277\256\344\273\231]*
-*[\345\222\270\351\261\274]*
+# 中文名私人文件（必须写真实字符。.gitignore 不把 \344 当八进制，
+# 写进字符类会变成“路径里只要有数字 1-7 就忽略”，误伤 i18n.py、*.ps1 等）
+*修仙*
+*咸鱼*
 
 # 中文名工作文件
 344277256344273231345272237347211251345245271350272272350265242344272206_344270203347214253345256214346225264347211210.txt
 345272237347211251347273221345256232344272206347245236344273231347263273347273237_346212225347250277347211210.txt
 skills/drawio/**
 skills/drawio/
+
+# =============================================================================
+# 运行时垃圾（放在白名单之后，避免被 scripts/ 或 json/png 例外重新放行）
+# =============================================================================
+*.dll
+*.exe
+*.pdb
+*.pyc
+*.pyo
+__pycache__/
+*.db-shm
+*.db-wal
+.cache/
