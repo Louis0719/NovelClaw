@@ -1,3 +1,5 @@
+> **仓库现状**：`skills/tianming-enhanced/` 只有本 README。`review.md`、`adapt.md`、`platform-standards.md`、`compliance.md` 等模块文件不在本仓库中，也没有打进 Codex 插件。
+
 # 天命增强层 · TianMing Enhanced Layer
 
 > 天命核心系统的三大增强模块，专注于审稿、适配与合规。

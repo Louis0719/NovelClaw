@@ -55,7 +55,7 @@ codex plugin list   # 应看到 moshu@novelclaw-marketplace installed: true
 ```bash
 git clone https://github.com/Louis0719/NovelClaw.git
 cd NovelClaw
-# 直接加载 skills/moshu/SKILL.md 即可使用
+# skills/moshu/SKILL.md 与 marketplace 插件同为 moshu 2.2.1
 ```
 
 ---
@@ -75,8 +75,8 @@ pip install playwright
 playwright install chromium
 ```
 
-**Q4: 我装了 v0.2.0，可以升级到 v0.2.1 吗？**
-A: 可以，`codex plugin upgrade moshu@novelclaw-marketplace`，无需卸载重装。
+**Q4: 怎么升级已经装上的插件？**
+A: `codex plugin upgrade moshu@novelclaw-marketplace`，或 `codex plugin marketplace upgrade novelclaw-marketplace`。当前 GitHub Release 是 **v0.3.1**，marketplace 里的 moshu 是 **2.2.1**（novel-reader 与 tianming 仍是 1.0.0）。v0.2.1 修过 `marketplace.json` 的 authPolicy，字段只能是 `ON_INSTALL` 或 `ON_USE`。
 
 **Q5: 装好后怎么在 Codex 里调用？**
 A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自动触发。
@@ -87,9 +87,9 @@ A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自
 
 | 插件 | 简介 | 类别 |
 |------|------|------|
-| **🖌️ moshu** v2.1.0 | 中文网文爆款写作 AI 搭档 | Writing |
+| **🖌️ moshu** v2.2.1 | 中文网文爆款写作 AI 搭档 | Writing |
 | **📖 novel-reader** v1.0.0 | 17K 等平台网文内容抓取与清洗 | Productivity |
-| **🌌 tianming-novel-system** v1.0.0 | 长篇小说协同创作系统（5件套知识库） | Writing |
+| **🌌 tianming-novel-system** v1.0.0 | 长篇小说指令入口（知识库文件由用户自备） | Writing |
 
 ---
 
@@ -99,7 +99,7 @@ A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自
 
 ## 🎯 核心能力
 
-### 🖌️ 墨枢 Moshu v2.1.0
+### 🖌️ 墨枢 Moshu v2.2.1
 
 **触发条件**
 
@@ -116,18 +116,19 @@ A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自
 | 润色 | 20项 AI 味检测 + 自动改写 |
 | 记忆 | 章节上下文继承 + 角色关系图 |
 | 风格 | 风格库采样 + 人物命名体系 |
+| 成本 | Haiku 默认打分；长章节和 aggressive 改写用 Sonnet（v2.2.1，随 Release v0.3.1） |
 
 ### 📖 Novel Reader v1.0.0
 
 - Playwright 驱动 17K 主力站 + 备用平台
 - 目录抓取 + 章节阅读 + 内容清洗
-- 适合素材收集 / 爆款拆解 / 风格采样
+- 实现脚本随插件安装：`codex-marketplace/plugins/novel-reader/skills/novel-reader/novel_reader.py`
 
 ### 🌌 天命 Tianming Novel System v1.0.0
 
-- **5 件套知识库**：《世界基石》《世界观规则》《角色档案》《档案事件》《文风样本》
-- **五阶段工作流**：天命：大纲 → 规划 → 目录 → 草案 → 正文 → 体检 → 存档
-- 解决长篇项目的 跨章节一致性 / 伏笔回收 / 节奏控制 / 文风稳定
+- **指令**：天命：大纲 → 规划 → 目录 → 草案 → 正文 → 体检 → 存档
+- **用户项目里的 5 个文件**：《世界基石》《世界观规则》《角色档案》《档案事件》《文风样本》（插件不附带这些正文）
+- 协议目录 `core/`、`codex/`、`protocols/`、`kb-templates/` 等不在本仓库，插件技能不会要求加载它们
 
 ---
 
@@ -166,17 +167,21 @@ codex-marketplace/
 
 | 维度 | 数值 |
 |------|------|
-| 当前版本 | v0.2.0 |
+| 仓库 Release | v0.3.1 |
+| moshu 插件 | 2.2.1 |
+| novel-reader / tianming 插件 | 1.0.0 / 1.0.0 |
 | 核心能力 | 20 项已就位 |
-| Codex 插件 | 3 个 |
+| Codex 插件 | 3 个（仅本仓库 self-hosted marketplace） |
 | License | MIT |
-| Stars | ⭐ 欢迎 Star |
 
 ---
 
 ## 📜 License
 
 MIT © [Louis / 来财](https://github.com/Louis0719)
+
+- [PRIVACY.md](PRIVACY.md)
+- [CHANGELOG.md](CHANGELOG.md)
 
 ---
 

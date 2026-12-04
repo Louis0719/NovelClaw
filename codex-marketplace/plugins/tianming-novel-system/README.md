@@ -10,7 +10,15 @@
 - ✅ 节奏控制
 - ✅ 文风稳定
 
-## 5件套知识库
+## 本包实际包含
+
+随插件安装的是 `skills/tianming-novel-system/SKILL.md`、本 README、`plugin.json`、`pyproject.toml` 和图标。
+
+`core/`、`codex/`、`protocols/`、`aesthetic/`、`constants/`、`kb-templates/` 不在本仓库，因此也不在本插件里。仓库 `skills/tianming-novel-system/scripts/` 里的维护脚本没有打进插件：引用检查所依赖的协议正文不在仓库中。样例目录 `examples/mini-volume/` 只有一份 README，没有五份正文。
+
+## 5 个用户知识库文件
+
+下面五个文件放在用户自己的项目里，本插件不附带：
 
 - `世界基石.md` — 故事核心设定
 - `世界观规则.md` — 世界运行规则

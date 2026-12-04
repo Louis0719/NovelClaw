@@ -328,7 +328,7 @@ In addition to the nine agents, two workspace features guard quality end-to-end:
 
 | Version | Status | Highlights |
 |---|---|---|
-| **v0.3.1** | ✅ shipped | Moshu cost control — Haiku scoring mode cuts cost by ~90% |
+| **v0.3.1** | ✅ shipped | Moshu cost control — Haiku scoring mode cuts cost by ~90% (marketplace moshu 2.2.1) |
 | **v0.3.0** | ✅ shipped | Moshu de-AI upgrade — 5 new capabilities + full bug-fix pass |
 | **v0.2.0** | ✅ shipped | Codex Plugin compatibility — moshu / novel-reader / tianming |
 | **v0.2.1** | ✅ shipped | Codex install docs + README polish |
