@@ -14,7 +14,7 @@
 </div>
 
 <p align="center">
-  <img src="assets/hero-banner.png" alt="墨枢 Hero" width="100%"/>
+  <img src="assets/hero-banner.jpg" alt="墨枢 Hero" width="100%"/>
 </p>
 
 ## ✨ 为什么用墨枢？
@@ -94,7 +94,7 @@ A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自
 ---
 
 <p align="center">
-  <img src="assets/codex-bg.png" alt="Codex" width="100%"/>
+  <img src="assets/codex-bg.jpg" alt="Codex" width="100%"/>
 </p>
 
 ## 🎯 核心能力
@@ -157,7 +157,7 @@ codex-marketplace/
         ├── .codex-plugin/plugin.json   # 插件元数据
         ├── pyproject.toml
         ├── README.md
-        ├── assets/{icon,logo}.png
+        ├── assets/{icon,logo}.jpg
         └── skills/your-plugin/SKILL.md
 ```
 
@@ -170,7 +170,7 @@ codex-marketplace/
 | 仓库 Release | v0.3.1 |
 | moshu 插件 | 2.2.1 |
 | novel-reader / tianming 插件 | 1.0.0 / 1.0.0 |
-| 核心能力 | 20 项已就位 |
+| 核心能力 | 19 项已就位 |
 | Codex 插件 | 3 个（仅本仓库 self-hosted marketplace） |
 | License | MIT |
 

@@ -46,9 +46,11 @@ codex plugin add tianming-novel-system@novelclaw-marketplace
 
 ## 触发指令
 
-精确指令：`天命：大纲` / `天命：正文` / `天命：体检` / `天命：存档`
+精确指令：`天命：大纲` / `天命：规划` / `天命：目录` / `天命：草案` / `天命：正文` / `天命：体检` / `天命：存档`
 自然语言：`写小说` / `写书` / `创作小说` / `开始写作` / `帮我写章节` / `写第X章`
 
 ## License
 
-MIT
+插件 `plugin.json` 的 `license` 字段是 MIT，这次没有改。
+
+技能树 `skills/tianming-novel-system/LICENSE` 是 CC BY-NC-SA 4.0。两份声明不一致，保持原样。

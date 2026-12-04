@@ -4,6 +4,8 @@ Self-Improving Skill — Improver
 
 从人类修改中提取规则，更新目标 SKILL.md。
 
+本目录没有随仓库提供 SKILL.md。用 --skill、--target 或 SKILL_TARGET_PATH 指向已有文件。
+
 用法:
     python3 improve.py extract [--days 7] [--date 2026-03-17]
     python3 improve.py auto                  # 提取 + 自动应用 P0（cron 用）
