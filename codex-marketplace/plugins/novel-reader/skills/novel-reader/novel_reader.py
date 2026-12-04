@@ -294,6 +294,7 @@ def main():
     u.add_argument('url', help='完整章节URL')
     
     s = sub.add_parser('sites', help='测试所有平台')
+    s.set_defaults(sites_probe=True)
     
     args = parser.parse_args()
     
@@ -305,7 +306,7 @@ def main():
         asyncio.run(cmd_read(args))
     elif hasattr(args, 'url'):
         asyncio.run(cmd_url(args))
-    elif hasattr(args, 'book_id'):
+    elif getattr(args, 'sites_probe', False):
         asyncio.run(cmd_sites(args))
     else:
         parser.print_help()

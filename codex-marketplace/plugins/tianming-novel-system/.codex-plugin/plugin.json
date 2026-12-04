@@ -23,7 +23,7 @@
   "interface": {
     "displayName": "天命 · Tianming",
     "shortDescription": "长篇小说协同创作系统",
-    "longDescription": "「天命」是面向长篇小说项目的协同创作系统。核心解决跨章节的世界观一致性、伏笔回收、节奏控制、文风稳定四大难题。基于5件套知识库（《世界基石》《世界观规则》《角色档案》《档案事件》《文风样本》），通过大纲→草案→正文→体检→存档的五阶段工作流，让多Agent团队接力写百万字长篇不崩。",
+    "longDescription": "「天命」是面向长篇小说项目的协同创作系统。核心解决跨章节的世界观一致性、伏笔回收、节奏控制、文风稳定四大难题。基于5件套知识库（《世界基石》《世界观规则》《角色档案》《档案事件》《文风样本》），通过大纲→规划→目录→草案→正文→体检→存档的工作流，让多Agent团队接力写百万字长篇不崩。",
     "developerName": "Louis / 来财",
     "category": "Writing",
     "capabilities": [
@@ -32,6 +32,8 @@
       "Plan"
     ],
     "websiteURL": "https://github.com/Louis0719/NovelClaw",
+    "composerIcon": "./assets/icon.jpg",
+    "logo": "./assets/logo.jpg",
     "defaultPrompt": [
       "天命：大纲",
       "天命：规划",

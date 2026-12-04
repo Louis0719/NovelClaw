@@ -36,8 +36,8 @@
     "websiteURL": "https://github.com/Louis0719/NovelClaw",
     "privacyPolicyURL": "https://github.com/Louis0719/NovelClaw/blob/main/PRIVACY.md",
     "termsOfServiceURL": "https://github.com/Louis0719/NovelClaw/blob/main/LICENSE",
-    "composerIcon": "./assets/icon.png",
-    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/icon.jpg",
+    "logo": "./assets/logo.jpg",
     "defaultPrompt": [
       "帮我写一本番茄爆款小说，题材是重生复仇女强",
       "继续写下一章，去掉AI味，要爽点密集",

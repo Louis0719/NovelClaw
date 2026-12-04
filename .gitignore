@@ -2,6 +2,8 @@
 # 基础系统文件
 # =============================================================================
 .DS_Store
+Thumbs.db
+Desktop.ini
 .AppleDouble
 .LSOverride
 ._*
@@ -190,7 +192,7 @@ notes.md
 # 根目录杂项文件（按需排除）
 # =============================================================================
 
-# 图片和截图（仅根目录。assets/ 横幅和插件图标需要入库，不能用 *.png）
+# 图片和截图（仅根目录。assets/ 横幅和插件图标需要入库，不能用 *.png / *.jpg）
 /*.jpg
 /*.jpeg
 /*.png
@@ -199,7 +201,11 @@ notes.md
 /*.ico
 /*.webp
 !assets/*.png
+!assets/*.jpg
+!assets/*.jpeg
 !codex-marketplace/**/*.png
+!codex-marketplace/**/*.jpg
+!codex-marketplace/**/*.jpeg
 
 # 视频和音频
 *.mp4

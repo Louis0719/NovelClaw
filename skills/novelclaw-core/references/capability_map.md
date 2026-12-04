@@ -1,6 +1,6 @@
 # 墨枢能力映射表（Capability Map）
 
-本文档从 `capability_registry.py` 中的 `CapabilitySpec` 数据类提取，列出全部 20 项墨枢核心能力。
+本文档从 `capability_registry.py` 中的 `CapabilitySpec` 数据类提取，列出全部 19 项墨枢核心能力。
 
 ## CapabilitySpec 数据结构
 
@@ -22,7 +22,7 @@ class CapabilitySpec:
 
 ---
 
-## 能力总表（20项）
+## 能力总表（19项）
 
 | # | Slug | 中文名 | 英文名 | 分类(中文) | 分类(英文) | Manager Action | 默认启用 | 强制启用 | 顺序 |
 |---|------|--------|--------|------------|------------|----------------|----------|----------|------|
@@ -96,7 +96,7 @@ class CapabilitySpec:
 
 ---
 
-## Claw Action 列表（8项有 manager_action）
+## Claw Action 列表（11项有 manager_action）
 
 ```python
 def claw_action_specs() -> List[CapabilitySpec]:
@@ -105,7 +105,7 @@ def claw_action_specs() -> List[CapabilitySpec]:
 
 即：`plot_strategy`, `retrieve_context`, `enrich_character`, `enrich_world`, `inspect_workspace`, `draft_chapter`, `rewrite_chapter`, `finalize`, `sync_storyboard`, `sync_characters`, `sync_world`
 
-共 11 项（不是 8 项，与源码注释略有出入，以实际代码为准）。
+共 11 项，与 `capability_registry.py` 里 `manager_action` 非空的条目一致。
 
 ---
 

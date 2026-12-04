@@ -8,6 +8,12 @@ This repository’s marketplace is the self-hosted `novelclaw-marketplace` in `c
 
 Documentation and packaging on `main` after tag `v0.3.1` (no newer GitHub Release):
 
+- Reorder the English workbench roadmap so shipped v0.2.1 sits above v0.2.0, matching the Chinese README and the GitHub release times.
+- State the registered capability count as 19, and the manager-action count as 11.
+- List all seven tianming commands (大纲、规划、目录、草案、正文、体检、存档) in the plugin blurb. `python3 novel_reader.py sites` now calls `cmd_sites`. JPEG files that were named `.png` are now `.jpg`.
+- Note the existing tianming license split: `skills/tianming-novel-system/LICENSE` is CC BY-NC-SA 4.0, and the plugin manifest still says MIT.
+- Stop READMEs from treating missing tianming manuscripts, protocol trees, writing-style `SKILL.md`, and shuorenhua asset/eval/install trees as files in this repo.
+
 - Align user-facing docs with release v0.3.1 and marketplace moshu 2.2.1. `skills/moshu/SKILL.md` and the two templates that skill cites now match the marketplace copies.
 - Add this changelog and a root `PRIVACY.md`. The moshu plugin `privacyPolicyURL` points at `PRIVACY.md` on `main`.
 - Copy the existing `skills/novel-reader/novel_reader.py` into the novel-reader plugin. No new site adapters.

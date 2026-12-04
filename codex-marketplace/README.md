@@ -88,8 +88,8 @@ codex-marketplace/
         ├── pyproject.toml              # dependencies 字段作为插件运行时依赖参考
         ├── README.md
         ├── assets/
-        │   ├── icon.png                # 必需，512x512 推荐
-        │   └── logo.png                # 必需，16:9 推荐
+        │   ├── icon.jpg                # 必需，512x512 推荐；扩展名要和文件字节一致
+        │   └── logo.jpg                # 必需，16:9 推荐；扩展名要和文件字节一致
         └── skills/
             └── your-plugin/
                 └── SKILL.md            # plugin.json 的 skills 字段指向此处（默认 ./skills/）
@@ -113,7 +113,7 @@ codex plugin remove your-plugin@novelclaw-marketplace  # 测完清理
 | `marketplace 不包含 plugin` | 漏了 `--sparse codex-marketplace` | 重跑带 `--sparse codex-marketplace` |
 | `unknown variant NONE` | marketplace.json 的 authentication 字段写错 | 改为 `ON_INSTALL` 或 `ON_USE` |
 | `找不到 SKILL.md` | skills/ 子目录命名与 plugin.json 的 name 不一致 | 确保 `plugins/<name>/skills/<name>/SKILL.md` 三处一致 |
-| `plugin icon 不存在` | assets/icon.png 或 logo.png 缺失或路径错 | 检查 plugin.json 的 `interface.composerIcon` 路径 |
+| `plugin icon 不存在` | plugin.json 的 composerIcon 或 logo 指向的文件缺失或路径错 | 本仓库是 `assets/icon.jpg` 与 `assets/logo.jpg` |
 | `playwright not found`（仅 novel-reader） | Python 依赖未装 | `pip install playwright && playwright install chromium` |
 
 ## 📜 License

@@ -1,71 +1,46 @@
 # Writing Style Skill
 
-可复用的写作风格 Skill 模板。**内置自动学习** — 从你的修改中自动提取规则，SKILL.md 越用越准。
+这个目录是写作风格脚本，不是完整的上游模板。
 
-兼容 **Claude Code** + **OpenClaw (ClawHub)**。
+Git 历史和仓库里的 `.skill` 包都没有 `skills/writing-style/SKILL.md`。这里不附带风格规则正文。脚本只会改你已经有的 `SKILL.md`。
 
-## 原理
-
-```
-AI 用 SKILL.md 写初稿 → 你改到满意 → diff 两版 → 提取规则 → 更新 SKILL.md → 下次更准
-```
-
-只要两个数据点：**original**（AI 第一版）和 **final**（你最终版）。中间改了多少轮不管。
-
-## 安装
-
-```bash
-# Claude Code
-git clone https://github.com/jzOcb/writing-style-skill.git
-cp -r writing-style-skill ~/.claude/skills/my-writing-style
-
-# OpenClaw / ClawHub
-npx clawhub@latest install jz-writing-style-skill
-```
-
-## 快速开始
-
-1. **改 SKILL.md** — 把模板里的风格规则改成你自己的（或留空，让自动学习帮你填）
-2. **让 AI 用这个 skill 写内容**
-3. **你改到满意**
-4. 记录：
-```bash
-python3 scripts/observe.py record-original draft.md
-# ... 你修改 ...
-python3 scripts/observe.py record-final final.md
-```
-5. 提取规则：
-```bash
-python3 scripts/improve.py auto --skill .
-```
-
-## 文件结构
+## 本目录实际有的文件
 
 ```
-writing-style-skill/
-├── SKILL.md              # 你的写作风格（模板，改成你的）
-├── README.md             # 本文件
+skills/writing-style/
+├── README.md
 └── scripts/
     ├── observe.py        # 记录 original / final（零依赖）
     └── improve.py        # 提取 / 应用 / 回滚（需要 LLM CLI）
 ```
 
-## 自动学习怎么工作
+## 脚本做什么
 
-- `observe.py` 记录 AI 原稿和你的最终版
-- `improve.py` 用 LLM 分析 diff，提取写作规则
-- 规则按置信度分 P0/P1/P2，P0 自动应用
-- 每次更新前自动备份，一键回滚
+`observe.py` 记录 AI 原稿和你改完的终稿。`improve.py` 用 LLM 看这两版的差别，提取规则，写回你指定的 `SKILL.md`。规则按置信度分 P0/P1/P2，P0 可以自动应用。应用前会备份，可以回滚。
 
-## LLM 支持
+`improve.py` 不会在本目录里新建风格模板。目标文件来自：
 
-`improve.py` 自动检测：
-- `claude` (Claude Code) — 优先
-- `llm` (pip install llm) — 通用
-- `IMPROVE_LLM_CMD` 环境变量 — 自定义
+- `--target` 指向的文件
+- `--skill <目录>` 下面的 `SKILL.md`
+- 环境变量 `SKILL_TARGET_PATH`
 
-`observe.py` 零依赖纯 Python。
+没有这三项时，它不会改任何 `SKILL.md`。
 
-## License
+## 用法
 
-MIT
+先准备一份你自己的 `SKILL.md`，再在本目录运行：
+
+```bash
+python3 scripts/observe.py record-original draft.md
+# 你改完之后
+python3 scripts/observe.py record-final final.md
+python3 scripts/improve.py auto --skill /path/to/your-skill-dir
+```
+
+`observe.py` 是纯 Python。`improve.py` 会按这个顺序找 LLM 命令：
+
+- `claude`（Claude Code）
+- `llm`（`pip install llm`）
+- 环境变量 `IMPROVE_LLM_CMD`
+
+完整模板在上游仓库 [jzOcb/writing-style-skill](https://github.com/jzOcb/writing-style-skill)。本仓库没有把它的 `SKILL.md` 复制进来。

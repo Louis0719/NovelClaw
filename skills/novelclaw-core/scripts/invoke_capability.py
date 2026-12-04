@@ -2,7 +2,7 @@
 """
 墨枢能力调用脚本（NovelClaw Capability Invoker）
 
-命令行接口，调用墨枢（NovelClaw）的 20 项核心能力。
+命令行接口，调用墨枢（NovelClaw）核心能力。`capability_registry.py` 注册 19 项；本文件的 CAPABILITY_LIST 含这 19 项，另含未注册的 evaluator_agent。
 
 用法：
     python invoke_capability.py --list

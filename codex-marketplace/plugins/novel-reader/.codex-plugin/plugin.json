@@ -31,6 +31,8 @@
       "Extract"
     ],
     "websiteURL": "https://github.com/Louis0719/NovelClaw",
+    "composerIcon": "./assets/icon.jpg",
+    "logo": "./assets/logo.jpg",
     "defaultPrompt": [
       "抓取《xxx》的最新50章",
       "把第123章清洗后保存到本地",
