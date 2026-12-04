@@ -41,7 +41,8 @@ metadata:
 | 晋江文学城 | ⚠️ 部分 | 章节URL可构造 |
 | 飞卢小说网 | ⚠️ 部分 | 部分章节可读 |
 | 纵横中文网 | ❌ 限流 | IP限制 |
-| 番茄/七猫 | ❌ 不可用 | 需登录/APP |
+| **番茄小说** | ✅ 平台数据 | 公开书籍资料和目录。锁定章节不请求正文 |
+| **七猫小说** | ✅ 平台数据 | 公开书籍资料和目录。锁定章节不请求正文 |
 
 ## 命令行用法
 
@@ -55,9 +56,16 @@ python3 novel_reader.py read <书籍ID> <章节ID>
 # 直接读任意章节URL
 python3 novel_reader.py url https://www.17k.com/chapter/3631088/49406154.html
 
+# 拉取番茄或七猫的公开书籍资料和目录，并可写成 JSON
+python3 novel_reader.py fetch <书籍ID或URL> --site fanqie --store ./platform-data
+python3 novel_reader.py toc https://www.qimao.com/shuku/<书籍ID>/
+python3 novel_reader.py read --site qimao <书籍ID> <章节ID>
+
 # 测试所有平台
 python3 novel_reader.py sites
 ```
+
+番茄和七猫只做平台数据：书籍资料、目录，以及公开页面里已经能读到的单章文字。锁定章节不会去请求正文。这里不计算命中率，也不做榜单看板。
 
 ## 示例
 
