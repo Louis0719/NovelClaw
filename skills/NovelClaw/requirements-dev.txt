@@ -1,2 +1,20 @@
 # Dev / CI dependencies only — not for runtime.
 pytest>=7.4.0
+
+# Imported by behavioral tests so `pytest` can exercise the workbench
+# without a separate app install and without model downloads.
+# Portal pins match apps/*/local_web_portal/requirements.txt and
+# apps/auth-portal/requirements.txt. openai and numpy are imported by the
+# agent/RAG modules; tests stub every LLM call and keep embeddings disabled.
+fastapi==0.116.1
+httpx>=0.27.0
+SQLAlchemy==2.0.43
+Jinja2==3.1.6
+python-multipart==0.0.20
+itsdangerous==2.2.0
+python-dotenv==1.1.1
+cryptography==45.0.7
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+openai>=1.0.0
+numpy>=1.24.0
