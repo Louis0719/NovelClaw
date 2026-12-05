@@ -27,6 +27,13 @@ from agents.idea_copilot_agent import (
     latest_assistant_turn,
     load_state,
 )
+from content_policy import (
+    apply_project_fields,
+    checkpoint_after_project_confirmation,
+    content_rating_from_blob,
+    ensure_project_state_column,
+    normalize_project_state,
+)
 from .auth_bridge import sync_user_from_auth_db
 from .db import SessionLocal, engine, get_db
 from .i18n import get_locale, install_i18n, set_locale, translate
@@ -99,6 +106,9 @@ SHARED_PORTAL_PATHS = {
 @app.on_event("startup")
 def startup() -> None:
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        if conn.dialect.name == "sqlite":
+            ensure_project_state_column(conn)
     # Detached job launchers send periodic heartbeats while work is active.
     # If the heartbeat stops past the cutoff, the job is treated as stale.
     with SessionLocal() as db:
@@ -445,11 +455,18 @@ def _provider_api_key(db: Session, user_id: int, provider: str) -> str:
         raise ValueError("provider.api_key_decrypt_failed") from exc
 
 
-def _create_generation_job(db: Session, user_id: int, provider: str, idea: str) -> GenerationJob:
+def _create_generation_job(
+    db: Session,
+    user_id: int,
+    provider: str,
+    idea: str,
+    project_state: Optional[dict] = None,
+) -> GenerationJob:
     job = GenerationJob(
         user_id=user_id,
         provider=provider,
         idea=idea,
+        project_state_json=json.dumps(normalize_project_state(project_state or {}), ensure_ascii=False),
         status="queued",
     )
     db.add(job)
@@ -1519,7 +1536,14 @@ def idea_copilot_confirm(session_id: int, request: Request, db: Session = Depend
     if not final_idea.strip():
         return _redirect(f"/idea-copilot/{session_id}", error="notice.copilot.final_idea_empty")
 
-    job = _create_generation_job(db, user.id, session.provider, final_idea)
+    decision = checkpoint_after_project_confirmation(state)
+    if not decision.allowed:
+        message = decision.suggestions[0] if decision.suggestions else "adult-writing checkpoint refused project confirmation"
+        return _redirect(f"/idea-copilot/{session_id}", error=message)
+    state = apply_project_fields(state, decision)
+    session.conversation_json = dump_state(state)
+    final_idea = build_generation_idea(session.original_idea, state)
+    job = _create_generation_job(db, user.id, session.provider, final_idea, state.get("project_state"))
     session.status = "confirmed"
     session.final_job_id = job.id
     session.refined_idea = str(state.get("refined_idea") or session.refined_idea or session.original_idea)
@@ -1684,6 +1708,7 @@ def job_detail(job_id: int, request: Request, db: Session = Depends(get_db)):
             "chapter_outputs": chapter_outputs,
             "progress_snapshot": progress_snapshot,
             "memory_preview": memory_preview,
+            "content_rating": content_rating_from_blob(getattr(job, "project_state_json", "") or ""),
         },
     )
 

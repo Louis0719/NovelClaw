@@ -66,6 +66,7 @@ class GenerationJob(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     provider: Mapped[str] = mapped_column(String(32), index=True)
     idea: Mapped[str] = mapped_column(Text)
+    project_state_json: Mapped[str] = mapped_column(Text, default="{}")
     status: Mapped[str] = mapped_column(String(24), default="queued", index=True)
     run_id: Mapped[str] = mapped_column(String(128), default="")
     output_path: Mapped[str] = mapped_column(Text, default="")

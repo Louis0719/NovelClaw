@@ -229,6 +229,7 @@ def _run_worker_subprocess(
     provider_specs: Optional[dict[str, ProviderSpec]] = None,
     is_running_check: Optional[Callable[[], bool]] = None,
     heartbeat: Optional[Callable[[], None]] = None,
+    project_state_json: str = "{}",
 ) -> dict:
     worker_out = RUNS_DIR / run_id / "worker_result.json"
     worker_out.parent.mkdir(parents=True, exist_ok=True)
@@ -254,6 +255,7 @@ def _run_worker_subprocess(
     env = os.environ.copy()
     env.update(_provider_env(provider, api_key, provider_specs=provider_specs))
     env["RUN_ID"] = run_id
+    env["NOVELCLAW_PROJECT_STATE"] = project_state_json or "{}"
 
     process = subprocess.Popen(
         cmd,
@@ -390,6 +392,7 @@ def run_generation_job(job_id: int) -> None:
             provider_specs=provider_specs,
             is_running_check=lambda: _job_status_is_running(db, job_id),
             heartbeat=lambda: _heartbeat_job(job_id),
+            project_state_json=str(getattr(job, "project_state_json", "") or "{}"),
         )
 
         if not _job_status_is_running(db, job_id):
