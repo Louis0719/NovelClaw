@@ -13,6 +13,7 @@ from typing import Dict, Optional
 from agents.base_agent import BaseAgent
 from utils.llm_client import LLMClient
 from config import Config
+from content_policy import prepare_review, refusal_judgment
 
 
 class JudgeAgent(BaseAgent):
@@ -47,7 +48,25 @@ Be concise and consistent."""
         topic: Optional[str] = None,
         genre: Optional[str] = None,
         style_tags: Optional[list] = None,
+        project_state: Optional[Dict] = None,
+        characters: Optional[list] = None,
+        sexual_content: Optional[bool] = None,
     ) -> Dict:
+        prompt, decision = prepare_review(
+            prompt,
+            project_state,
+            language=getattr(self.config, "language", "zh"),
+            characters=characters,
+            sexual_content=sexual_content,
+        )
+        if not decision.allowed:
+            return {
+                "agent": self.name,
+                "role": self.role,
+                "content": refusal_judgment(decision),
+                "type": "judgment",
+                "rejected": True,
+            }
         messages = [{"role": "system", "content": self.system_prompt}]
         messages.append({"role": "user", "content": prompt})
         response = self.llm_client.chat(

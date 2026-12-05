@@ -23,6 +23,7 @@ def run_worker(idea: str, output_json: str) -> int:
 
     try:
         from config import Config
+        from content_policy import project_state_from_env
         from workflow.executor import CompositiveExecutor
 
         config = Config(require_api_key=True)
@@ -53,6 +54,7 @@ def run_worker(idea: str, output_json: str) -> int:
             idea=idea,
             initial_knowledge=initial_knowledge,
             auto_analyze=True,
+            project_state=project_state_from_env(),
         )
         payload["ok"] = True
         payload["result"] = result
