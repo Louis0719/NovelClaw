@@ -4,6 +4,13 @@
   "platform": "番茄",
   "genre": "古言甜宠",
   "update_rhythm": "日更 4000字",
+  "content_rating": "general",
+  "adult_mode": {
+    "enabled": false,
+    "confirmed_at": null,
+    "min_character_age": 18,
+    "user_ack_no_minors_sexual": false
+  },
   "protagonists": {
     "顾晚宁": {
       "role": "女主",
