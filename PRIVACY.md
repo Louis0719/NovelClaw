@@ -7,7 +7,7 @@ There is no separate company, product account, or NovelClaw-operated server behi
 ## What runs on your machine
 
 - **moshu** and **tianming-novel-system** are instruction files for your own Codex (or other agent) session. They can read and write files in the project you point them at. moshu’s notes, when you use that flow, go in a local `.moshu/` directory inside that project. Those files stay where you put them.
-- **novel-reader** includes a local script, `novel_reader.py`. When you run it, Playwright on your machine opens the URL you passed in (the script’s built-in paths are public novel sites such as 17K). The request leaves from your network. The script does not add an account, a cookie jar, or a call back to this repository.
+- **novel-reader** includes a local script, `novel_reader.py`. When you run it, Playwright on your machine opens the URL you passed in (the script’s built-in paths are public novel sites such as 17K). `fetch` for 番茄小说 and 七猫 is a plain HTTPS GET from your machine to that site’s public book page or catalog endpoint. The request leaves from your network. The script does not add an account, a cookie jar, or a call back to this repository.
 - The local workbench under `skills/NovelClaw` is separate from those three plugins. Its vector-store setup turns Chroma anonymized telemetry off (`anonymized_telemetry=False`). If you copy `.env.example` to `.env`, API keys and optional Redis or MongoDB settings stay in your environment. Do not commit `.env`.
 
 ## What this repository does not receive

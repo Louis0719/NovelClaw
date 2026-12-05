@@ -6,6 +6,8 @@ This repository’s marketplace is the self-hosted `novelclaw-marketplace` in `c
 
 ## Unreleased
 
+- novel-reader fetches public 番茄小说 and 七猫 book records and chapter catalogs, normalizes them, and can store that JSON. Locked chapters are not requested. This does not add a hit-rate dashboard.
+
 Documentation and packaging on `main` after tag `v0.3.1` (no newer GitHub Release):
 
 - Reorder the English workbench roadmap so shipped v0.2.1 sits above v0.2.0, matching the Chinese README and the GitHub release times.
