@@ -6962,3 +6962,95 @@ textarea:focus, input:focus, select:focus {
   }
 }
 
+.hot-board-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid rgba(127, 151, 202, 0.18);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.86);
+}
+.hot-board-filters label {
+  display: grid;
+  gap: 6px;
+  min-width: 140px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(26, 25, 40, 0.62);
+}
+.hot-board-filters select {
+  height: 36px;
+  border: 1px solid rgba(127, 151, 202, 0.28);
+  border-radius: 10px;
+  padding: 0 10px;
+  background: #fff;
+  color: var(--text);
+}
+.hot-board-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: baseline;
+  margin-bottom: 14px;
+  color: rgba(26, 25, 40, 0.72);
+}
+.hot-board-meta a { color: var(--purple); }
+.hot-board-empty {
+  padding: 28px 18px;
+  border: 1px dashed rgba(127, 151, 202, 0.28);
+  border-radius: 16px;
+  color: rgba(26, 25, 40, 0.62);
+}
+.hot-board-table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(127, 151, 202, 0.16);
+  border-radius: 16px;
+  background: #fff;
+}
+.hot-board-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 880px;
+}
+.hot-board-table th,
+.hot-board-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(127, 151, 202, 0.12);
+  vertical-align: top;
+  text-align: left;
+  font-size: 13.5px;
+}
+.hot-board-table th {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(26, 25, 40, 0.5);
+  background: #f7f9fd;
+}
+.hot-board-title { font-weight: 800; }
+.hot-board-title a { color: var(--purple); }
+.hot-board-summary,
+.hot-board-chapter {
+  margin-top: 4px;
+  color: rgba(26, 25, 40, 0.62);
+  line-height: 1.5;
+}
+.hot-board-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hot-board-flag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(31, 111, 235, 0.1);
+  color: var(--purple);
+  font-size: 11px;
+  font-weight: 700;
+}
+

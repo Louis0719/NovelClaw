@@ -11,6 +11,7 @@ from platform_data import (
     UrllibPlatformClient,
     fetch_book,
     fetch_chapter,
+    fetch_hot_board,
     paragraphs_from_html,
     read_platform_url,
     store_book,
@@ -343,6 +344,205 @@ def test_urllib_client_reads_mocked_response_and_maps_http_errors(monkeypatch):
     monkeypatch.setattr(pd, "urlopen", denied)
     with pytest.raises(PlatformDataError, match="HTTP 403"):
         UrllibPlatformClient().get("https://fanqienovel.com/page/1")
+
+
+_FANQIE_CATEGORIES = "https://fanqienovel.com/api/config/list?config_key=serial_rank_category_list_common"
+_FANQIE_RANK = (
+    "https://fanqienovel.com/api/rank/category/list?app_id=2503&rank_list_type=3"
+    "&offset=0&limit=10&category_id=1141&rank_version=&gender=1&rankMold=2"
+)
+_QIMAO_HOT = "https://www.qimao.com/api/rank/book-list?is_girl=0&rank_type=1&date_type=1&page=1"
+
+
+def _fanqie_categories():
+    return json.dumps({
+        "code": 0,
+        "data": {"list": [
+            {"group": ["male"], "name": "西方奇幻", "id": "1141"},
+            {"group": ["female"], "name": "古风世情", "id": "1139"},
+        ]},
+    })
+
+
+def _fanqie_rank_payload():
+    return json.dumps({
+        "code": 0,
+        "data": {
+            "total_num": 100,
+            "book_list": [
+                {
+                    "bookId": "7654593151348247614",
+                    "bookName": "\ue4c2\ue3e9诡异",
+                    "author": "\ue521糕",
+                    "abstract": "\ue4c2简介",
+                    "wordNumber": "980411",
+                    "readCount": "0",
+                    "read_count": "649197",
+                    "creationStatus": "1",
+                    "currentPos": 1,
+                    "rankPosDiff": 2,
+                    "lastChapterTitle": "第455章 流火公会",
+                    "lastChapterUpdateTime": "1796399879",
+                    "thumbUri": "https://cdn.example/fq-rank.jpg",
+                    "category": "",
+                    "score": "9.9",
+                },
+                {
+                    "bookId": "88",
+                    "bookName": "\ue410明文",
+                    "author": "\ue410作者",
+                    "abstract": "\ue410简介",
+                    "wordNumber": "10",
+                    "readCount": "0",
+                    "read_count": "3",
+                    "creationStatus": "0",
+                    "currentPos": 2,
+                    "rankPosDiff": 0,
+                    "lastChapterTitle": "第2章 停住",
+                    "thumbUri": "https://cdn.example/fq-2.jpg",
+                },
+            ],
+        },
+    })
+
+
+def _fanqie_book_page():
+    return """
+    <html><body>
+      <div class="info-name"><h1>西幻夹具书</h1></div>
+      <span class="info-label-yellow">连载中</span>
+      <span class="info-label-grey">西方奇幻</span>
+      <span class="info-label-grey">剑与城</span>
+      <div class="info-count-word"><span class="detail">98.0</span><span class="text">万字</span></div>
+      <span class="author-name-text">夹具作者</span>
+      <div class="page-abstract-content"><p>这是公开书籍页上的简介，只存在于夹具里。</p></div>
+    </body></html>
+    """
+
+
+def _qimao_hot_payload():
+    return json.dumps({
+        "data": {
+            "page_data": {"count": "100", "page": "1", "page_size": "20"},
+            "table_data": [
+                {
+                    "book_id": "195958",
+                    "title": "盖世夹具",
+                    "author": "夹具作者",
+                    "book_url": "https://www.qimao.com/shuku/195958/",
+                    "category1_name": "都市",
+                    "category2_name": "都市高武",
+                    "is_over": "0",
+                    "words_num": "946.1万字",
+                    "intro": "夹具简介，不是已出版正文。",
+                    "latest_chapter_title": "第4614章 板板",
+                    "update_time": "2026-12-04 21:27:30",
+                    "image_link": "https://cdn.example/qm.jpg",
+                    "number": "118.8",
+                    "unit": "万",
+                    "index_change": "-1",
+                    "is_continue_top": "1",
+                    "status": "1",
+                }
+            ],
+        }
+    })
+
+
+def test_fanqie_hot_board_uses_public_rank_fields_and_plain_book_page():
+    client = MapClient({
+        _FANQIE_CATEGORIES: _fanqie_categories(),
+        _FANQIE_RANK: _fanqie_rank_payload(),
+        "https://fanqienovel.com/page/7654593151348247614": _fanqie_book_page(),
+    })
+    board = fetch_hot_board("fanqie", channel="male", list_id="read", category_id="1141", http=client)
+    assert board["platform"] == "fanqie"
+    assert board["list_name"] == "阅读榜"
+    assert board["channel_name"] == "男频"
+    assert board["category_name"] == "西方奇幻"
+    assert board["metric_label"] == "在读"
+    assert board["source_url"] == "https://fanqienovel.com/rank/1_2_1141"
+    assert [book["book_id"] for book in board["books"]] == ["7654593151348247614", "88"]
+    first = board["books"][0]
+    assert first["title"] == "西幻夹具书"
+    assert first["author"] == "夹具作者"
+    assert first["summary"] == "这是公开书籍页上的简介，只存在于夹具里。"
+    assert first["read_count"] == 649197
+    assert first["metric_label"] == "在读"
+    assert first["word_count"] == 980411
+    assert first["word_count_text"] == "98.0万字"
+    assert first["status_text"] == "连载中"
+    assert first["status_raw"] == "1"
+    assert first["rank_change"] == 2
+    assert first["tags"] == ["剑与城"]
+    assert first["last_chapter_title"] == "第455章 流火公会"
+    assert "readCount" not in first
+    assert "score" not in first
+    assert "average_subscription" not in first
+    second = board["books"][1]
+    assert "title" not in second
+    assert "author" not in second
+    assert second["read_count"] == 3
+    assert second["status_text"] == "已完结"
+    dumped = json.dumps(board, ensure_ascii=False)
+    for banned in ("命中率", "均订", "evaluator", "judge", "17k", "17K"):
+        assert banned not in dumped
+    assert "https://fanqienovel.com/page/88" in client.calls
+    assert all("17k.com" not in url for url in client.calls)
+
+
+def test_fanqie_plain_rank_text_does_not_fetch_book_pages_and_keeps_default_category():
+    payload = json.loads(_fanqie_rank_payload())
+    book = payload["data"]["book_list"][0]
+    book["bookName"] = "明文夹具书"
+    book["author"] = "明文作者"
+    book["abstract"] = "明文简介"
+    other = payload["data"]["book_list"][1]
+    other["bookName"] = "另一本明文"
+    other["author"] = "另一作者"
+    other["abstract"] = "另一简介"
+    client = MapClient({
+        _FANQIE_CATEGORIES: _fanqie_categories(),
+        _FANQIE_RANK: json.dumps(payload),
+    })
+    board = fetch_hot_board("fanqie", http=client)
+    assert board["category_id"] == "1141"
+    assert board["books"][0]["title"] == "明文夹具书"
+    assert board["books"][0]["author"] == "明文作者"
+    assert client.calls == [_FANQIE_CATEGORIES, _FANQIE_RANK]
+
+
+def test_qimao_hot_board_keeps_heat_and_omits_missing_subscription():
+    client = MapClient({_QIMAO_HOT: _qimao_hot_payload()})
+    board = fetch_hot_board("qimao", channel="male", list_id="hot", period="date", limit=10, http=client)
+    assert board["list_name"] == "大热榜"
+    assert board["period_name"] == "日榜"
+    assert board["metric_label"] == "热度"
+    assert board["source_url"] == "https://www.qimao.com/paihang/boy/hot/date/"
+    book = board["books"][0]
+    assert book["rank"] == 1
+    assert book["title"] == "盖世夹具"
+    assert book["category"] == "都市 · 都市高武"
+    assert book["heat_text"] == "118.8万"
+    assert book["metric_label"] == "热度"
+    assert book["word_count_text"] == "946.1万字"
+    assert "word_count" not in book
+    assert book["status_text"] == "连载中"
+    assert book["continue_top"] is True
+    assert book["rank_change"] == -1
+    assert "average_subscription" not in book
+    assert "status" not in book
+    dumped = json.dumps(board, ensure_ascii=False)
+    for banned in ("命中率", "均订", "evaluator", "judge", "17k", "17K"):
+        assert banned not in dumped
+    assert client.calls == [_QIMAO_HOT]
+
+
+def test_hot_board_rejects_17k_and_unlabeled_qimao_lists():
+    with pytest.raises(PlatformDataError, match="17K"):
+        fetch_hot_board("17k", http=MapClient({}))
+    with pytest.raises(PlatformDataError, match="热度"):
+        fetch_hot_board("qimao", list_id="collect", http=MapClient({}))
 
 
 def test_detect_platform_uses_host_not_a_bare_title():

@@ -4,12 +4,14 @@
 主力平台: 17K小说网
 备用平台: 起点中文网、晋江、飞卢（部分可用）
 平台数据: 番茄小说、七猫（公开书籍资料 + 目录；锁定章节不请求正文）
+爆款榜: 番茄阅读榜/新书榜、七猫大热榜等公开榜单（不用 17K，不算命中率）
 
 用法:
   python3 novel_reader.py toc <书籍ID或URL>      # 获取目录
   python3 novel_reader.py read <书籍ID> <章节ID> # 读章节
   python3 novel_reader.py url <完整章节URL>     # 直接读任意章节URL
   python3 novel_reader.py fetch <书籍ID或URL>   # 拉取并保存番茄/七猫平台数据
+  python3 novel_reader.py rank --site fanqie    # 番茄/七猫公开爆款榜
   python3 novel_reader.py sites                 # 测试所有平台
 
 示例:
@@ -17,6 +19,7 @@
   python3 novel_reader.py read 3631088 49406153
   python3 novel_reader.py url https://www.17k.com/chapter/3631088/49406154.html
   python3 novel_reader.py fetch 7123456789012345678 --site fanqie --store ./platform-data
+  python3 novel_reader.py rank --site qimao --list hot --channel male
   python3 novel_reader.py toc https://www.qimao.com/shuku/1699328/
 """
 
@@ -34,6 +37,7 @@ from platform_data import (
     detect_platform,
     fetch_book,
     fetch_chapter,
+    fetch_hot_board,
     parse_reference,
     read_platform_url,
     store_book,
@@ -359,6 +363,51 @@ async def cmd_fetch(args):
         print(exc)
 
 
+async def cmd_rank(args):
+    """打印番茄或七猫的公开爆款榜。不请求 17K。"""
+    platform = getattr(args, "site", None)
+    if platform not in (PLATFORM_FANQIE, PLATFORM_QIMAO):
+        print("爆款榜只看番茄和七猫。请使用 --site fanqie 或 --site qimao")
+        return
+    try:
+        board = fetch_hot_board(
+            platform,
+            channel=args.channel,
+            list_id=args.list,
+            category_id=args.category,
+            period=args.period,
+            limit=args.limit,
+        )
+    except PlatformDataError as exc:
+        print(exc)
+        return
+    _print_rank(board)
+
+
+def _print_rank(board: dict):
+    head = " ".join(
+        part for part in (
+            board.get("platform_name"),
+            board.get("channel_name"),
+            board.get("list_name"),
+            board.get("category_name"),
+            board.get("period_name"),
+        ) if part
+    )
+    print(head)
+    print(f"来源: {board.get('source_url') or ''}")
+    metric = board.get("metric_label") or ""
+    print(f'{"排名":>4}  {"书名":<24}  {"作者":<12}  {metric}')
+    print("-" * 64)
+    for book in board.get("books") or []:
+        if "read_count" in book:
+            value = str(book["read_count"])
+        else:
+            value = book.get("heat_text") or ""
+        title = book.get("title") or "（书名未从公开页解析）"
+        print(f'{book.get("rank", 0):>4}  {title[:24]:<24}  {(book.get("author") or "")[:12]:<12}  {value}')
+
+
 def _print_content(result: dict):
     print(f'\n字数: {result["raw_len"]} | 有效段落: {result["para_count"]} | 选择器: {result["selector"]}\n')
     status = result.get("content_status")
@@ -372,7 +421,7 @@ def _print_content(result: dict):
         print()
 
 
-# 站点探测名单。番茄和七猫的书籍资料走 platform_data，不在这里计算榜单。
+# 站点探测名单。番茄和七猫的书籍资料、爆款榜走 platform_data，不在这里计算命中率。
 SITE_PROBES = (
     ('17K小说网', 'https://www.17k.com/chapter/3631088/49406153.html'),
     ('起点中文网', 'https://www.qidian.com/'),
@@ -408,6 +457,7 @@ def main(argv=None):
   python3 novel_reader.py read 3631088 49406153
   python3 novel_reader.py url https://www.17k.com/chapter/3631088/49406154.html
   python3 novel_reader.py fetch 7123456789012345678 --site fanqie --store ./platform-data
+  python3 novel_reader.py rank --site qimao --list hot --channel male
   python3 novel_reader.py toc https://www.qimao.com/shuku/1699328/
   python3 novel_reader.py sites
         '''
@@ -436,10 +486,21 @@ def main(argv=None):
     
     s = sub.add_parser('sites', help='测试所有平台')
     s.set_defaults(sites_probe=True)
+
+    k = sub.add_parser('rank', help='番茄或七猫公开爆款榜')
+    k.add_argument('--site', choices=['fanqie', 'qimao'], required=True)
+    k.add_argument('--channel', default='male', choices=['male', 'female'])
+    k.add_argument('--list', default=None, help='fanqie: read/new；qimao: hot/new/over')
+    k.add_argument('--category', default=None, help='番茄品类 ID，缺省用该频道第一个公开品类')
+    k.add_argument('--period', default='date', choices=['date', 'month'], help='七猫日榜或月榜')
+    k.add_argument('--limit', type=int, default=10)
+    k.set_defaults(rank_board=True)
     
     args = parser.parse_args(argv)
     
-    if getattr(args, 'platform_fetch', False):
+    if getattr(args, 'rank_board', False):
+        asyncio.run(cmd_rank(args))
+    elif getattr(args, 'platform_fetch', False):
         asyncio.run(cmd_fetch(args))
     elif getattr(args, 'sites_probe', False):
         asyncio.run(cmd_sites(args))
