@@ -66,6 +66,7 @@
 
         <div class="console-nav-group">
           <div class="console-nav-label">{{ ui_text("创作辅助", "Craft tools") }}</div>
+          <a href="{{ app_path('/console/hot-board') }}{{ session_suffix }}" class="console-nav-item {% if active_nav == 'hot_board' %}is-active{% endif %}" title="{{ ui_text('爆款榜', 'Hot board') }}"><span class="console-nav-icon" style="font-size:14px;line-height:1">🔥</span><span>{{ ui_text("爆款榜", "Hot board") }}</span></a>
           <a href="{{ app_path('/console/style') }}{{ session_suffix }}" class="console-nav-item {% if active_nav == 'style' %}is-active{% endif %}" title="{{ ui_texts.nav_style }}"><span class="console-nav-icon" style="font-size:14px;line-height:1">🎨</span><span>{{ ui_texts.nav_style }}</span></a>
           <a href="{{ app_path('/console/characters') }}{{ session_suffix }}" class="console-nav-item {% if active_nav == 'characters' %}is-active{% endif %}" title="{{ ui_texts.nav_characters }}"><span class="console-nav-icon" style="font-size:14px;line-height:1">👤</span><span>{{ ui_texts.nav_characters }}</span></a>
           <a href="{{ app_path('/console/world') }}{{ session_suffix }}" class="console-nav-item {% if active_nav == 'world' %}is-active{% endif %}" title="{{ ui_texts.nav_world }}"><span class="console-nav-icon" style="font-size:14px;line-height:1">🌍</span><span>{{ ui_texts.nav_world }}</span></a>

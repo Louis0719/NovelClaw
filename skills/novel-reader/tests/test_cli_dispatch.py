@@ -187,6 +187,40 @@ def test_read_17k_url_still_uses_browser_reader(monkeypatch, capsys):
     assert ".content" in capsys.readouterr().out
 
 
+def test_rank_command_uses_hot_board_and_not_the_17k_reader(monkeypatch, capsys):
+    def fake(platform, channel="male", list_id=None, category_id=None, period="date", limit=10, http=None):
+        assert platform == "qimao"
+        assert channel == "male"
+        assert list_id == "hot"
+        assert http is None
+        return {
+            "platform_name": "七猫小说",
+            "channel_name": "男生",
+            "list_name": "大热榜",
+            "period_name": "日榜",
+            "metric_label": "热度",
+            "source_url": "https://www.qimao.com/paihang/boy/hot/date/",
+            "books": [{
+                "rank": 1,
+                "title": "夹具热书",
+                "author": "夹具作者",
+                "heat_text": "3.2万",
+            }],
+        }
+
+    async def boom(*_args, **_kwargs):
+        raise AssertionError("爆款榜不应打开 17K 浏览器")
+
+    monkeypatch.setattr(novel_reader, "fetch_hot_board", fake)
+    monkeypatch.setattr(novel_reader, "read_url", boom)
+    novel_reader.main(["rank", "--site", "qimao", "--list", "hot", "--channel", "male"])
+    out = capsys.readouterr().out
+    assert "夹具热书" in out
+    assert "3.2万" in out
+    assert "命中率" not in out
+    assert "17K" not in out
+
+
 def test_plugin_sources_match_skill_copy():
     skill = Path(__file__).resolve().parents[1]
     plugin = skill.parents[1] / "codex-marketplace/plugins/novel-reader/skills/novel-reader"

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ ui_text('爆款榜', 'Hot board') }} | 墨枢{% endblock %}
+{% block content %}
+{% set board = hot_board %}
+{% set books = board.books or [] %}
+<section class="page-head">
+  <h1>{{ ui_text('爆款榜', 'Hot board') }}</h1>
+  <p>{{ ui_text('给作者看的番茄、七猫公开热榜。顺序和数字都来自平台自己的榜单或书籍页，缺的字段留空。这里不另算命中率，也不混入章节评审。均订只有某一行的平台数据里真有该字段时才显示。本榜不含 17K。', 'Fanqie and Qimao public hot lists for authors. Order and figures come from those lists or book pages, and missing fields stay blank. This page does not calculate a hit rate or mix in chapter-review scores. Average subscriptions appear only when a row actually has that field. 17K is not on this board.') }}</p>
+</section>
+
+<form class="hot-board-filters" method="get" action="{{ app_path('/console/hot-board') }}">
+  <label>
+    <span>{{ ui_text('平台', 'Platform') }}</span>
+    <select name="platform">
+      <option value="fanqie" {% if board.platform == 'fanqie' %}selected{% endif %}>{{ ui_text('番茄小说', 'Fanqie') }}</option>
+      <option value="qimao" {% if board.platform == 'qimao' %}selected{% endif %}>{{ ui_text('七猫小说', 'Qimao') }}</option>
+    </select>
+  </label>
+  <label>
+    <span>{{ ui_text('频道', 'Channel') }}</span>
+    <select name="channel">
+      {% for item in board.channels or [] %}
+      <option value="{{ item.id }}" {% if board.channel_id == item.id %}selected{% endif %}>{{ item.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>
+    <span>{{ ui_text('榜单', 'List') }}</span>
+    <select name="list">
+      {% for item in board.lists or [] %}
+      <option value="{{ item.id }}" {% if board.list_id == item.id %}selected{% endif %}>{{ item.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% if board.platform == 'fanqie' %}
+  <label>
+    <span>{{ ui_text('品类', 'Category') }}</span>
+    <select name="category">
+      {% for item in board.categories or [] %}
+      <option value="{{ item.id }}" {% if board.category_id == item.id %}selected{% endif %}>{{ item.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  {% if board.platform == 'qimao' %}
+  <label>
+    <span>{{ ui_text('周期', 'Period') }}</span>
+    <select name="period">
+      {% for item in board.periods or [] %}
+      <option value="{{ item.id }}" {% if board.period_id == item.id %}selected{% endif %}>{{ item.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <button type="submit" class="mini-btn primary">{{ ui_text('查看', 'Show') }}</button>
+</form>
+
+{% if board.error %}
+<div class="console-alert error">{{ board.error }}</div>
+{% endif %}
+
+<section class="hot-board-meta">
+  <strong>{{ board.platform_name or '' }} {{ board.channel_name or '' }} {{ board.list_name or '' }} {{ board.category_name or '' }} {{ board.period_name or '' }}</strong>
+  {% if board.source_url %}
+  <a href="{{ board.source_url }}" target="_blank" rel="noreferrer">{{ ui_text('打开平台榜单', 'Open the platform list') }}</a>
+  {% endif %}
+  {% if board.metric_label %}
+  <span>{{ ui_text('这一榜的平台指标', 'Platform metric on this list') }}：{{ board.metric_label }}</span>
+  {% endif %}
+</section>
+
+{% if not books and not board.error %}
+<div class="hot-board-empty">{{ ui_text('这个榜单现在没有公开条目。', 'This list has no public rows right now.') }}</div>
+{% elif books %}
+<div class="hot-board-table-wrap">
+  <table class="hot-board-table">
+    <thead>
+      <tr>
+        <th>{{ ui_text('排名', 'Rank') }}</th>
+        <th>{{ ui_text('作品', 'Book') }}</th>
+        <th>{{ ui_text('作者', 'Author') }}</th>
+        <th>{{ ui_text('分类', 'Category') }}</th>
+        <th>{{ ui_text('状态', 'Status') }}</th>
+        <th>{{ ui_text('字数', 'Words') }}</th>
+        <th>{{ board.metric_label or ui_text('平台指标', 'Platform metric') }}</th>
+        {% if board.show_average_subscription %}
+        <th>{{ ui_text('均订', 'Avg. subscriptions') }}</th>
+        {% endif %}
+        <th>{{ ui_text('排名变化', 'Rank change') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td>{{ book.rank }}{% if book.continue_top %} <span class="hot-board-flag">{{ ui_text('蝉联榜首', 'Still first') }}</span>{% endif %}</td>
+        <td>
+          <div class="hot-board-title">
+            {% if book.source_url %}<a href="{{ book.source_url }}" target="_blank" rel="noreferrer">{{ book.title or ui_text('（书名未从公开页解析）', '(title not on the public page)') }}</a>{% else %}{{ book.title or '' }}{% endif %}
+          </div>
+          {% if book.summary %}<div class="hot-board-summary">{{ book.summary }}</div>{% endif %}
+          {% if book.last_chapter_title %}<div class="hot-board-chapter">{{ book.last_chapter_title }}{% if book.updated_at %} · {{ book.updated_at }}{% endif %}</div>{% endif %}
+        </td>
+        <td>{{ book.author or '' }}</td>
+        <td>{{ book.category or '' }}{% if book.tags %} · {{ book.tags | join(' / ') }}{% endif %}</td>
+        <td>{{ book.status_text or book.status_raw or '' }}</td>
+        <td>{{ book.word_count_text or book.word_count or '' }}</td>
+        <td>
+          {% if book.read_count is not none and book.read_count is defined and 'read_count' in book %}{{ book.read_count }} {{ book.metric_label or '' }}{% elif book.heat_text %}{{ book.heat_text }} {{ book.metric_label or '' }}{% endif %}
+        </td>
+        {% if board.show_average_subscription %}
+        <td>{% if book.average_subscription is not none and book.average_subscription is defined and book.average_subscription != '' %}{{ book.average_subscription }}{% endif %}</td>
+        {% endif %}
+        <td>{% if book.rank_change is not none and book.rank_change is defined and 'rank_change' in book %}{% if book.rank_change > 0 %}+{% endif %}{{ book.rank_change }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

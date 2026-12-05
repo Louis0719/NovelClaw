@@ -48,6 +48,7 @@ from .provider_registry import (
     normalize_slug,
     normalize_wire_api,
 )
+from . import hot_board
 from .security import SESSION_SECRET, decrypt_api_key, encrypt_api_key, hash_password, verify_password
 from .settings import BASE_DIR, RUNS_DIR, settings
 from capability_registry import CAPABILITY_REGISTRY, capability_map, default_enabled_capability_slugs, normalize_capability_slugs
@@ -3967,6 +3968,30 @@ def console_skills(request: Request, db: Session = Depends(get_db)):
     if not user:
         return _redirect("/login")
     return templates.TemplateResponse("console_skills.html", _console_context(request, db, user, active_nav="skills"))
+
+
+@app.get("/console/hot-board")
+def console_hot_board(request: Request, db: Session = Depends(get_db)):
+    user = _current_user(request, db)
+    if not user:
+        return _redirect("/login")
+    params = request.query_params
+    board = hot_board.load_hot_board(
+        platform=params.get("platform") or "fanqie",
+        channel=params.get("channel") or "male",
+        list_id=params.get("list") or None,
+        category_id=params.get("category") or None,
+        period=params.get("period") or "date",
+        limit=params.get("limit") or 10,
+    )
+    books = board.get("books") or []
+    board["show_average_subscription"] = any(
+        book.get("average_subscription") not in (None, "") for book in books
+    )
+    return templates.TemplateResponse(
+        "console_hot_board.html",
+        _console_page_context(request, db, user, active_nav="hot_board", hot_board=board),
+    )
 
 
 @app.post("/capabilities/{slug}/toggle")
