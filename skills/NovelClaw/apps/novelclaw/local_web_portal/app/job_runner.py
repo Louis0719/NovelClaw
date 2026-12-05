@@ -288,6 +288,7 @@ def _save_job_artifacts(run_id: str, result: dict) -> tuple[str, str]:
         "chapters_written": result.get("chapters_written", 0),
         "best_reward": result.get("best_reward", 0),
         "consistency": result.get("consistency", {}),
+        "content_rating": str(result.get("content_rating") or "general"),
         "created_at": datetime.now().isoformat(),
     }
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -319,6 +320,7 @@ def _run_worker_subprocess(
     translation_mode: Optional[str] = None,
     enabled_capabilities: Optional[set[str]] = None,
     is_running_check: Optional[Callable[[], bool]] = None,
+    project_state_json: str = "{}",
 ) -> dict:
     worker_out = RUNS_DIR / run_id / "worker_result.json"
     worker_out.parent.mkdir(parents=True, exist_ok=True)
@@ -354,6 +356,7 @@ def _run_worker_subprocess(
         )
     )
     env["RUN_ID"] = run_id
+    env["NOVELCLAW_PROJECT_STATE"] = project_state_json or "{}"
 
     process = subprocess.Popen(
         cmd,
@@ -481,6 +484,7 @@ def run_generation_job(job_id: int) -> None:
             source_language=source_language,
             translation_mode=translation_mode,
             is_running_check=lambda: _job_status_is_running(db, job_id),
+            project_state_json=str(getattr(job, "project_state_json", "") or "{}"),
         )
 
         if not _job_status_is_running(db, job_id):

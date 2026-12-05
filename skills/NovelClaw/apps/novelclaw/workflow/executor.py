@@ -24,6 +24,12 @@ from agents.writer_agent import WriterAgent
 from agents.evaluator_agent import EvaluatorAgent
 from agents.judge_agent import JudgeAgent
 from workflow.reward_system import RewardSystem
+from content_policy import (
+    ContentPolicyError,
+    normalize_project_state,
+    project_state_memory,
+    run_checkpoint,
+)
 import re
 
 
@@ -68,8 +74,41 @@ class CompositiveExecutor:
         self.organizer = AdaptiveOrganizer(config, self.llm_client)
         self.chapter_counter = 0  # 章节计数器，用于长篇分章
         self.main_characters: List[str] = []  # 锁定的主角姓名锚点
+        self.project_state = normalize_project_state(None)
         self._refresh_agents_for_language()
         self.reward_system = RewardSystem(config)
+
+    def _sync_project_state(self, project_state: Any, topic: str) -> None:
+        self.project_state = normalize_project_state(project_state)
+        content, metadata = project_state_memory(self.project_state)
+        try:
+            self.memory_system.store_claw_memory(
+                "world_state",
+                content,
+                topic or "global",
+                metadata=metadata,
+                store_vector=False,
+            )
+        except Exception:
+            pass
+
+    def _guard_checkpoint(self, stage: str, deai_report: Optional[Dict] = None) -> Dict:
+        decision = run_checkpoint(
+            stage,
+            self.project_state,
+            characters=self.project_state.get("characters"),
+            sexual_content=bool(self.project_state.get("sexual_content")),
+            deai_report=deai_report,
+            language=getattr(self, "lang", "zh"),
+        )
+        if not decision.allowed:
+            message = decision.suggestions[0] if decision.suggestions else "adult-writing checkpoint refused this step"
+            raise ContentPolicyError(message)
+        return {
+            "content_rating": decision.content_rating,
+            "annotation": decision.annotation,
+            "deai_report": decision.deai_report,
+        }
 
     def _claw_mode(self) -> bool:
         return str(getattr(self.config, "execution_mode", "claw") or "claw").lower() == "claw"
@@ -269,6 +308,7 @@ class CompositiveExecutor:
             "Unfixed English mode: generating long-form story in segments without explicit headings.",
         )
         topic = topic or idea[:120]
+        self._sync_project_state(self.project_state, topic)
         genre = genre or "general"
         style_tags = style_tags or ["immersive", "tight-pacing"]
         # optional initial knowledge into RAG
@@ -330,6 +370,7 @@ You are writing segment {idx+1}/{seg_count} of a long English story. Continue th
             "best_reward": 1.0,
             "final_text": final_text,
             "round_results": round_results,
+            "content_rating": self.project_state.get("content_rating", "general"),
         }
     
     def generate_long_text(
@@ -341,7 +382,8 @@ You are writing segment {idx+1}/{seg_count} of a long English story. Continue th
         initial_knowledge: Optional[str] = None,
         genre: Optional[str] = None,
         style_tags: Optional[List[str]] = None,
-        auto_analyze: bool = True
+        auto_analyze: bool = True,
+        project_state: Optional[Dict] = None,
     ) -> Dict:
         """
         生成长文本
@@ -359,6 +401,7 @@ You are writing segment {idx+1}/{seg_count} of a long English story. Continue th
         Returns:
             生成结果
         """
+        self.project_state = normalize_project_state(project_state)
         # Detect language when in auto mode to switch prompts/output
         if getattr(self.config, "language", "auto") == "auto":
             detected = detect_language(idea)
@@ -416,6 +459,7 @@ You are writing segment {idx+1}/{seg_count} of a long English story. Continue th
 
         target_length = self._normalize_target_length(target_length, default=5000)
 
+        self._sync_project_state(self.project_state, topic)
         self._remember_project_claw_context(
             idea=idea,
             topic=topic,
@@ -893,7 +937,8 @@ You are writing segment {idx+1}/{seg_count} of a long English story. Continue th
             "consistency": final_consistency,
             "round_results": best_result.get("round_results", []) if best_result else generated_content,
             "chapters_written": self.chapter_counter,
-            "progress_log": self._summarize_progress()
+            "progress_log": self._summarize_progress(),
+            "content_rating": self.project_state.get("content_rating", "general"),
         }
 
     def _run_chapter_agentic_loop(
@@ -1034,10 +1079,18 @@ You are writing segment {idx+1}/{seg_count} of a long English story. Continue th
             }]
             self._log("实时编辑", "RealtimeEditor", "已应用修改。", "Applied revisions.")
 
+        deai_report = {"modifications": modifications, "consistency": consistency_result}
+        self._guard_checkpoint("after_deai_check", deai_report=deai_report)
+
         evaluation_result: Dict = {}
         if getattr(self.config, "enable_evaluator", False):
             try:
-                eval_payload = self.evaluator_agent.evaluate_multiple(effective_results)
+                eval_payload = self.evaluator_agent.evaluate_multiple(
+                    effective_results,
+                    project_state=self.project_state,
+                    characters=self.project_state.get("characters"),
+                    sexual_content=bool(self.project_state.get("sexual_content")),
+                )
                 evaluation_result = eval_payload.get("evaluation", {}) or {}
             except Exception as exc:
                 self._log("评估", "Evaluator", f"章节评估失败: {exc}", f"Chapter evaluation failed: {exc}")
@@ -1219,7 +1272,14 @@ Hard requirements:
                 f"""请比较两个候选章节版本，选择更适合作为最终稿的一个。\n\n候选A：\n{current.get('story_text','')}\n\n候选B：\n{challenger.get('story_text','')}\n\n请严格输出 JSON，winner 字段只能是 candidate / reference / tie。这里 candidate=候选B，reference=候选A。""",
                 f"""Compare two candidate chapter versions and pick the stronger final version.\n\nCandidate A:\n{current.get('story_text','')}\n\nCandidate B:\n{challenger.get('story_text','')}\n\nReturn strict JSON only. winner must be candidate / reference / tie. Here candidate = version B, reference = version A.""",
             )
-            result = self.judge_agent.generate(prompt)
+            result = self.judge_agent.generate(
+                prompt,
+                project_state=self.project_state,
+                characters=self.project_state.get("characters"),
+                sexual_content=bool(self.project_state.get("sexual_content")),
+            )
+            if result.get("rejected"):
+                return "tie"
             text = str(result.get("content") or "")
             match = re.search(r"\{.*\}", text, re.S)
             if not match:
@@ -1566,6 +1626,7 @@ Output:
         target_length: int
     ) -> str:
         """生成全局大纲（章节结构），作为长篇一致性锚点"""
+        self._guard_checkpoint("before_chapter_outline")
         style = ", ".join(style_tags or [])
         est = self._estimate_chapter_count(target_length)
         low = max(5, est - 1)
@@ -2028,6 +2089,7 @@ Text:
         """
         基于全局大纲，用 Agent 生成章节大纲并写入 memory，供后续章节写作使用。
         """
+        self._guard_checkpoint("before_chapter_outline")
         try:
             chapters = self._generate_chapter_outlines_by_agent(global_outline, topic, genre=genre, style_tags=style_tags)
         except Exception:

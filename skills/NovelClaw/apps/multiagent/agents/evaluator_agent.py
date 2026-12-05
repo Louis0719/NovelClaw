@@ -10,6 +10,7 @@ from rag.retriever import Retriever
 from rag.memory_system import MemorySystem
 from rag.static_knowledge_base import StaticKnowledgeBase
 from config import Config
+from content_policy import prepare_review, refusal_evaluation
 
 
 class EvaluatorAgent(BaseAgent):
@@ -70,8 +71,32 @@ Respond in English with a JSON report:
             static_kb=static_kb,
         )
 
-    def generate(self, prompt: str, context: Optional[str] = None) -> Dict:
+    def generate(
+        self,
+        prompt: str,
+        context: Optional[str] = None,
+        project_state: Optional[Dict] = None,
+        characters: Optional[List] = None,
+        sexual_content: Optional[bool] = None,
+    ) -> Dict:
         """评估文本质量"""
+        prompt, decision = prepare_review(
+            prompt,
+            project_state,
+            language=getattr(self.config, "language", "zh"),
+            characters=characters,
+            sexual_content=sexual_content,
+        )
+        if not decision.allowed:
+            parsed = refusal_evaluation(decision)
+            return {
+                "agent": self.name,
+                "role": self.role,
+                "content": json.dumps(parsed, ensure_ascii=False),
+                "parsed": parsed,
+                "type": "evaluation",
+                "rejected": True,
+            }
         messages = self._build_messages(prompt, context, use_rag=False)
 
         response = self.llm_client.chat(
@@ -127,11 +152,27 @@ Respond in English with a JSON report:
             "suggestions": parsed.get("suggestions", []),
         }
 
-    def evaluate_multiple(self, round_results: List[Dict]) -> Dict:
+    def evaluate_multiple(
+        self,
+        round_results: List[Dict],
+        project_state: Optional[Dict] = None,
+        characters: Optional[List] = None,
+        sexual_content: Optional[bool] = None,
+    ) -> Dict:
         """
         Backward-compatible evaluator API used by executor.
         Returns: {"evaluation": {...}, "raw": ...}
         """
+        _, decision = prepare_review(
+            "",
+            project_state,
+            language=getattr(self.config, "language", "zh"),
+            characters=characters,
+            sexual_content=sexual_content,
+        )
+        if not decision.allowed:
+            return {"evaluation": refusal_evaluation(decision), "raw": "", "rejected": True}
+
         story_chunks = []
         for result in round_results:
             if result.get("type") in {"writer", "modified"} and result.get("content"):
@@ -167,6 +208,13 @@ Respond in English with a JSON report:
                 f"文本：\n{text}"
             )
 
-        result = self.generate(prompt)
+        result = self.generate(
+            prompt,
+            project_state=project_state,
+            characters=characters,
+            sexual_content=sexual_content,
+        )
+        if result.get("rejected"):
+            return {"evaluation": result.get("parsed") or {}, "raw": result, "rejected": True}
         parsed = result.get("parsed", {}) if isinstance(result, dict) else {}
         return {"evaluation": self._normalize_scores(parsed), "raw": result}
