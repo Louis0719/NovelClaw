@@ -6,6 +6,8 @@
 
 当前技能版本：**2.2.1**，与 `codex-marketplace/plugins/moshu` 的 `SKILL.md` 一致，对应仓库 Release **v0.3.1**。没有升版本。
 
+另有可选的成人向写作能力，默认关闭（规则见 `docs/adult-writing-guide.md`）。
+
 ## 功能
 
 - **三流程写作体系**：立项 → 章节写作 → 自查

@@ -8,6 +8,8 @@
 
 版本 **2.2.1**（仓库 Release v0.3.1）。隐私说明：[PRIVACY.md](https://github.com/Louis0719/NovelClaw/blob/main/PRIVACY.md)。
 
+另有可选的成人向写作能力，默认关闭。
+
 ## 能力清单
 
 - 🏗️ **多Agent协同**：建筑师/写手/验证/审计四角色分离
