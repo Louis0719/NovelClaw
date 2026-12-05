@@ -1,6 +1,6 @@
 # Writing Style Skill
 
-这个目录是写作风格脚本，不是完整的上游模板。
+这个目录是写作风格脚本，不是完整的上游模板，也不是日常写作主路径。日常写作是 Codex 插件「墨枢」。本地 FastAPI 工作台只做长篇审阅，和这里不是同一个运行时。
 
 Git 历史和仓库里的 `.skill` 包都没有 `skills/writing-style/SKILL.md`。这里不附带风格规则正文。脚本只会改你已经有的 `SKILL.md`。
 

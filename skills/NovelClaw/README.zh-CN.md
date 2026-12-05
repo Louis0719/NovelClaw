@@ -1,13 +1,13 @@
-# 墨枢（NovelClaw）
+# NovelClaw 审阅工作台
 
 <div align="center">
 
-**中文长篇网文 · 多 Agent 协同写作工作台**
+**中文长篇网文 · 本地 FastAPI 长篇审阅工作台**
 
 > 「让百万字小说，从第一章到完本，人设一致、伏笔不丢、机器腔归零。」
 
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Writing%20Workspace-009688?style=flat-square&logo=fastapi&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Long--Form%20Review-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![Scope](https://img.shields.io/badge/Scope-Long--Form%20Fiction-F97316?style=flat-square)
 ![Mode](https://img.shields.io/badge/Mode-Chapter%20Control%20%26%20Memory-0f766e?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/License-MIT-DC2626.svg?style=flat-square)](LICENSE)
@@ -25,7 +25,7 @@
 
 ## 这是什么？
 
-**墨枢**（NovelClaw）是专为中文网文作者设计的**结构化长篇创作工作台**。它不是"输入 prompt → 一次出稿"的一次性工具，而是把写作组织成：
+这个目录是本地 **FastAPI 长篇审阅工作台**。日常写作主路径是 Codex 插件「墨枢」（`codex-marketplace/plugins/moshu`）。工作台和 Codex 墨枢不是同一个运行时。工作台把长篇审阅组织成：
 
 - 📝 **持续会话** — 章节之间保持上下文，不丢设定
 - 🧠 **记忆银行** — 角色关系、世界观、伏笔随章节自动积累
@@ -34,9 +34,9 @@
 
 ## 痛点 → 方案
 
-| 写百万字必踩的坑 | 墨枢怎么解 |
+| 写百万字必踩的坑 | 审阅工作台怎么查 |
 |---|---|
-| AI 写的"机写味"被编辑一眼识破 | 20 项去 AI 味检测，生成即检测 |
+| AI 写的"机写味"被编辑一眼识破 | 工作台用 Evaluator / Judge 看稿。Codex 墨枢另有 14 项检测和 7 维雷达，不在这个进程里跑 |
 | 写到 30 万字人设 OOC、世界观崩了 | 记忆银行（Memory Bank）跨章节追踪 |
 | 埋了 15 条伏笔，结局忘了 10 条 | Storyboard 可视化所有线索，已收/未收一眼看清 |
 | 每次续写都要复述前情 | Session 上下文自动继承 |
@@ -56,15 +56,15 @@
 - 章节摘要自动积累
 - 记忆快照可导出、可复用
 
-### 🔍 去 AI 味检测
-- 20 项 AI 味检测标准
-- 实时预警 + 修复建议
-- 覆盖过渡词、句式、结构等维度
+### 🔍 审阅信号
+- Evaluator 看连贯、新颖、逻辑、节奏、情绪
+- Judge 在两份候选接近时看相关性、连贯、共情、惊喜、创意、复杂度
+- 这里没有「9 维度淘汰制」清单
 
-### 📊 爆款评审
-- 9 维度淘汰制评审
-- 逐章打分 + 改进建议
-- 卖点强化 / 节奏诊断
+### 📊 和 Codex 墨枢的差别
+- 墨枢的清单是 14 项检测 + 7 维雷达（节奏 / 词汇 / 句式 / 比喻 / 心理 / 细节 / 风格）
+- 那份清单属于 Codex 插件，不是本工作台的淘汰表
+- 逐章查看、记忆和故事板仍然在这个本地进程里
 
 ## 9 个 Agent 角色
 
@@ -83,7 +83,7 @@
 ## 快速开始
 
 <details open>
-<summary><b>🐳 Docker 部署（推荐）</b></summary>
+<summary><b>🐳 Docker 部署（审阅工作台）</b></summary>
 
 **Windows：**
 ```batch
@@ -100,7 +100,7 @@ chmod +x docker-start.sh
 ```text
 公开入口   http://localhost:8010/select-mode
 MultiAgent http://localhost:8011/dashboard
-墨枢主站   http://localhost:8012/dashboard
+审阅工作台 http://localhost:8012/dashboard
 ```
 
 </details>
@@ -130,7 +130,7 @@ MultiAgent http://localhost:8011/dashboard
 ┌────────┐ ┌─────────┐ ┌────────────┐
 │MultiAg.│ │NovelClaw│ │ Auth Portal│
 │ (8011) │ │ (8012)  │ │            │
-│ 构思   │ │ 核心写作│ │            │
+│ 构思   │ │ 长篇审阅│ │            │
 └────────┘ └────┬────┘ └────────────┘
                │
       ┌────────┴────────┐
@@ -154,14 +154,14 @@ MultiAgent http://localhost:8011/dashboard
 
 - 🇬🇧 [README.md](README.md) — 完整英文文档 + Claw Mode 操作手册
 - 📦 [Releases](https://github.com/Louis0719/NovelClaw/releases) — 版本发布记录
-- ⚖️ [MIT License](LICENSE)
+- ⚖️ [MIT License](LICENSE)（本工作台）。仓库里的天命协议仍是 CC BY-NC-SA 4.0，作者子夜。
 
 ---
 
 <div align="center">
 
-**如果墨枢帮你写出了爆本，欢迎点个 ⭐ 鼓励一下**
+**日常写作在 Codex 墨枢。这个工作台负责长篇审阅。**
 
-<sub>Made with 🖌️ by Louis · 墨枢开发组</sub>
+<sub>Made with 🖌️ by Louis · NovelClaw</sub>
 
 </div>

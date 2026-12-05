@@ -1,10 +1,10 @@
-> **仓库现状**：本目录没有 `core/`、`codex/`、`protocols/`、`aesthetic/`、`constants/`、`kb-templates/`。下面的目录树是设计说明，不是本仓库已经包含的文件。`examples/mini-volume/` 只有 README。Codex 插件只安装指令入口，见 `codex-marketplace/plugins/tianming-novel-system/`。
+## P.s：不需要刻意进群，开源版自己部署，不需要卡密，开源说明中有明确的去处登录卡密的方式，查看 开源说明.md。交流群现在作为开源互助群。天命全部新源码丢失，新项目天衍完全区和天命是2个项目，吸收天命的优势开发的
+## 新项目天衍 https://github.com/zy-zmc/tianyan 
+## 交流群（天命群解散了，目前只有天衍新群：1109118979）
+点击链接加入群聊【天衍 - BUG收集】：https://qm.qq.com/q/JTd9adGY4o
 
-## 💬 交流群
+<img width="307" height="370" alt="9c9d2e74-f1db-4e54-ac89-fbf794c750f9" src="https://github.com/user-attachments/assets/fd32cf6a-1be5-445f-a8b7-6203bcff5843" />
 
-- [点击链接加入群聊【天命-智能创作（BUG收集）】](https://qm.qq.com/q/YWivpFjKou)
-
-群号：414086347
 
 > ## 🖥️ 寻找软件版？
 >
@@ -14,9 +14,10 @@
 
 ---
 
-# 天命 · 长篇小说协同创作 Skill
+# 天命 · 长篇小说协同创作 Skill v2.0.0
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/zy-zmc/tianming-skill)
 
 > **TianMing** — A modular AI Skill for co-writing long-form novels with Claude.
 > Restructured from a 995-line monolithic prompt into 30+ protocol files with
@@ -47,7 +48,7 @@
 
 ### 1. 准备知识库
 
-`kb-templates/` 不在本仓库，这里没有模板可复制。下面五个文件由用户放在自己的小说项目里，本目录不附带：
+把 `kb-templates/` 下的 5 个模板复制到你的小说项目目录，并按模板说明填充：
 
 ```
 你的小说项目/
@@ -60,7 +61,8 @@
 
 ### 2. 加载 Skill
 
-本仓库没有完整的 `tianming-skill/`。协议目录不在这里。Codex 插件只安装指令入口，见 `codex-marketplace/plugins/tianming-novel-system/`。
+将整个 `tianming-skill/` 目录放到 Claude 可访问的位置（Skill 注册方式
+依赖你使用的 Claude 平台，详见 Anthropic 官方文档）。
 
 ### 3. 初始化
 
@@ -70,8 +72,16 @@
 初始化
 ```
 
-`core/` 不在本仓库，不能执行 `[REF:core.boot.arbitration]`。
-Codex 插件里的初始化只报告本 `SKILL.md` 和用户知识库文件是否找得到。
+系统会执行 [REF:core.boot.arbitration] 的【第一阶段：内殿铸魂】，
+检查所有协议绑定状态、知识库连接状态与当前能力边界，并返回标准化报告。
+
+初始化后请重点看两项：
+
+- **【统一知识库核心状态】**：确认五件知识库是否齐全
+- **【能力状态】**：确认当前是否允许执行大纲、规划、目录、草案、正文、体检、存档
+
+如果《文风样本.md》缺失，系统可以继续做大纲/规划/目录，但不应继续生成正文。
+如果《世界基石.md》缺失，系统只能引导建库或体检模板，不能直接生成目录和正文。
 
 ### 4. 开始创作
 
@@ -91,8 +101,6 @@ Codex 插件里的初始化只报告本 `SKILL.md` 和用户知识库文件是�
 ---
 
 ## 三、 目录结构
-
-除了本 README、`scripts/conflict-score.py`、`scripts/reference-linter.ps1`、`examples/mini-volume/README.md` 和 `作者（子夜）个人蒸馏.skill`，下面列出的路径都不在本仓库。这是设计名单，不是文件清单。
 
 ```
 tianming-skill/
@@ -195,19 +203,23 @@ tianming-skill/
 
 ## 五、 与原始 Prompt 的差异
 
-### 1. 设计里写过、本仓库没有的部分
+### 1. 已完成的改进
 
-这些条目是原拆分说明，对应文件没有放进本仓库：
-
-- `core/`、`codex/`、`protocols/`、`aesthetic/`、`constants/`、`kb-templates/` 都不在
-- 没有带路由表的 `SKILL.md`（Codex 插件里的 `SKILL.md` 只是指令入口，不加载上述目录）
-- `constants/global-constants.md` 不在
-- `examples/mini-volume/` 只有 README，没有五份正文
-
-本目录里有的脚本：
-
-- `scripts/reference-linter.ps1` 在，但它要扫的协议正文不在
-- `scripts/conflict-score.py` 在，不依赖那些缺失文件
+- ✅ **拆分**：995 行单文件 → 24 个核心模块文件
+- ✅ **路由化**：按指令路由按需加载（`SKILL.md` 包含完整路由表）
+- ✅ **执行闭环**：每条指令统一经历「识别 → 装配 → 校验 → 生成 → 仪表盘/续令」
+- ✅ **知识库装配契约**：明确五件知识库的优先级、缺失降级规则与真实文件优先原则
+- ✅ **引用规范化**：`[REF: xxx]` → `[REF:xxx]`（冒号后无空格）
+- ✅ **元数据补全**：每个文件顶部添加 frontmatter，标注加载条件、依赖
+- ✅ **常数集中**：所有数值常数集中到 `constants/global-constants.md`
+- ✅ **模板分离**：知识库与协议解耦，模板放在 `kb-templates/` 供用户填充
+- ✅ **目录质量门**：新增批次边界契约与交付前自检，约束章序、类型、钩子、载体DNA
+- ✅ **正文质量门**：新增正文前置装配、蓝图不可偏移清单与交付前质量门
+- ✅ **体检升级**：体检报告输出问题清单、风险分级、阻塞项和建议执行指令
+- ✅ **指令格式统一**：所有含参数指令统一为 `「天命：xxx | 卷[X] 第[Y]章」` 标准格式 + 简写兼容
+- ✅ **引用 Lint**：`scripts/reference-linter.ps1` 自动校验 `[ID]/[REF]/[KERNEL_REF]/[VAR]` 完整性
+- ✅ **冲突值脚本化**：`scripts/conflict-score.py` 让冲突值量化可被 Claude 用 code-execution 调用
+- ✅ **样例库**：`examples/mini-volume/` 提供 5 章极简样例卷《镜中之约》
 
 ### 2. 故意保留的"原貌"
 
@@ -228,8 +240,6 @@ tianming-skill/
 ## 五-bis、 维护工具用法
 
 ### 引用完整性 Lint
-
-脚本在本目录。它要扫的 `core/`、`codex/`、`protocols/`、`constants/` 不在本仓库，对当前树跑检查不会得到“协议已齐”的结果。
 
 ```powershell
 # 仅检查 Skill 内部一致性
@@ -262,8 +272,6 @@ python scripts/conflict-score.py --json input.json --output json
 ---
 
 ## 六、 故障排查
-
-下面的错误名和文件路径来自原设计。`core/`、`codex/`、`protocols/`、`constants/` 不在本仓库，不能按“去改某个协议文件”处理。
 
 ### 系统报告 `FATAL_ERROR: Blueprint_Mismatch`
 
@@ -315,7 +323,7 @@ python scripts/conflict-score.py --json input.json --output json
 
 * **基础版本**：基于 2025 年初版「天命提示词.md」（995 行）拆分而成
 * **拆分日期**：2026 年
-* **维护策略**（这些目录都不在本仓库，下面只保留原设计里的分层说法）：
+* **维护策略**：
   - 协议层（`protocols/`、`codex/`、`aesthetic/`）按 semver 独立迭代
   - 常数层（`constants/`）变更必须触发会话重启
   - 知识库层（`kb-templates/`）模板更新不影响已使用的真实知识库
@@ -327,11 +335,8 @@ python scripts/conflict-score.py --json input.json --output json
 本 Skill 的设计哲学来源于 2025 年的「天命」长 Prompt 系统。
 所有的核心法典、协议、戒律均保留原作者意图，仅做了结构化重组与引用规范化。
 
-> **商用须知**：本目录的 `LICENSE` 是 CC BY-NC-SA 4.0，禁止未经授权的商业用途（包括但不限于二次包装售卖、商业 SaaS 部署、嵌入付费产品等）。任何商业用途请先联系原作者获得授权。
->
-> Codex 插件 `codex-marketplace/plugins/tianming-novel-system/.codex-plugin/plugin.json` 的 `license` 字段仍写着 MIT。这是原有冲突，两份声明都没有改。
+> **商用须知**：本项目基于 CC BY-NC-SA 4.0 协议开源，禁止未经授权的商业用途（包括但不限于二次包装售卖、商业 SaaS 部署、嵌入付费产品等）。任何商业用途请先联系原作者获得授权。
 >
 > 联系方式：子夜（QQ：229164036）
 
 ---
-

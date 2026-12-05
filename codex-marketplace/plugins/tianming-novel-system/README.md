@@ -1,36 +1,33 @@
 # 天命 · Tianming Novel System
 
-> 长篇小说协同创作系统
+> 这是 NovelClaw 的打包说明。协议正文在 `skills/tianming-novel-system/`，与上游原文一致。本文件不改写那些协议。
 
-## 简介
+## 这是什么
 
-「天命」是面向长篇小说项目的多Agent协同创作系统。核心解决：
-- ✅ 跨章节世界观一致性
-- ✅ 伏笔埋设与回收
-- ✅ 节奏控制
-- ✅ 文风稳定
+Codex 插件 `tianming-novel-system`。插件包版本仍是 **1.0.0**。上游 `SKILL.md` 前言里的 `version: 2.0.0` 是原文件字段，原样保留，没有把它当成一次 NovelClaw 发版。
 
-## 本包实际包含
+协议来自 [zy-zmc/tianming-skill](https://github.com/zy-zmc/tianming-skill) 默认分支 `main`，提交 `6a0fdd071f768b5e0dbf6a8ac3f7c1e8b3ff120f`。作者是 **子夜**。
 
-随插件安装的是 `skills/tianming-novel-system/SKILL.md`、本 README、`plugin.json`、`pyproject.toml` 和图标。
+同一份文件也在仓库 `skills/tianming-novel-system/`。两处内容一致。
 
-`core/`、`codex/`、`protocols/`、`aesthetic/`、`constants/`、`kb-templates/` 不在本仓库，因此也不在本插件里。仓库 `skills/tianming-novel-system/scripts/` 里的维护脚本没有打进插件：引用检查所依赖的协议正文不在仓库中。样例目录 `examples/mini-volume/` 只有一份 README，没有五份正文。
+日常网文写作的主路径是 Codex 插件「墨枢」，不是本插件，也不是 `skills/NovelClaw/` 里的 FastAPI 进程。本插件只装载天命协议。本地 FastAPI 工作台只做长篇审阅，和 Codex 不是同一个运行时。
 
-## 5 个用户知识库文件
+## 随插件安装的协议
 
-下面五个文件放在用户自己的项目里，本插件不附带：
+`skills/tianming-novel-system/` 是完整上游树，包括：
 
-- `世界基石.md` — 故事核心设定
-- `世界观规则.md` — 世界运行规则
-- `角色档案.md` — 人物档案
-- `档案事件.md` — 重要事件追踪
-- `文风样本.md` — 文风参考
+- `SKILL.md`、`README.md`、`LICENSE`
+- `core/`、`codex/`、`protocols/`、`aesthetic/`、`constants/`、`kb-templates/`
+- `examples/`（含 `examples/mini-volume/` 的说明和五份样例）
+- `scripts/`
+- `【角色定义+创作规范】组合提示词/`
+- `作者（子夜）个人蒸馏.skill`
 
-## 工作流
+上游没有这些文件，所以没有写进本插件，也没有补进 `skills/tianming-enhanced/`：`review.md`、`adapt.md`、`platform-standards.md`、`compliance.md`。
 
-```
-天命：大纲 → 天命：规划 → 天命：目录 → 天命：草案 → 天命：正文 → 天命：体检 → 天命：存档
-```
+插件根目录另有 NovelClaw 的打包文件：本 README、`.codex-plugin/plugin.json`、`pyproject.toml`、`assets/`。这些不是上游协议正文。
+
+用户自己的小说项目仍然要准备五份知识库：《世界基石》《世界观规则》《角色档案》《档案事件》《文风样本》。`kb-templates/` 和 `examples/mini-volume/` 是模板和样例，不代替用户的项目文件。
 
 ## 安装
 
@@ -46,11 +43,12 @@ codex plugin add tianming-novel-system@novelclaw-marketplace
 
 ## 触发指令
 
+以技能目录里的 `SKILL.md` 为准。
+
 精确指令：`天命：大纲` / `天命：规划` / `天命：目录` / `天命：草案` / `天命：正文` / `天命：体检` / `天命：存档`
-自然语言：`写小说` / `写书` / `创作小说` / `开始写作` / `帮我写章节` / `写第X章`
 
 ## License
 
-插件 `plugin.json` 的 `license` 字段是 MIT，这次没有改。
+本插件里的技能树是 **CC BY-NC-SA 4.0**，作者 **子夜**。`skills/tianming-novel-system/LICENSE` 与上游相同，版权声明和署名都保留，没有改成 MIT。`plugin.json` 的 `license` 是 `CC-BY-NC-SA-4.0`。
 
-技能树 `skills/tianming-novel-system/LICENSE` 是 CC BY-NC-SA 4.0。两份声明不一致，保持原样。
+NovelClaw 仓库整体仍是 MIT。根目录 `LICENSE` 和 marketplace 清单的 MIT 不覆盖这套天命协议文件。

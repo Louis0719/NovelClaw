@@ -1,5 +1,7 @@
 # Novel Studio / 小说创作工作台
 
+> 本目录不完整，不是日常写作主路径。日常写作是 Codex 插件「墨枢」。本地 FastAPI 工作台只做长篇审阅，和本目录不是同一个运行时。磁盘上没有 `SKILL.md`，也没有后文点名的 `references/`（例如 `references/fixtures-minimal-layered-project.md`、`references/character-naming-guide.md`）。`novel-studio.skill` 里只有一份未展开的 `SKILL.md`。下面的能力说明是设计摘录，不是已经随目录带齐的规则正文。
+
 A unified long-form fiction studio for **project governance, packet-first chapter writing, project-level style modeling, chapter startup workflows, serialization management, review, and low-token context orchestration**.
 
 一个统一的长篇小说创作工作台，覆盖：**项目治理、packet-first 单章写作、项目级母风格建模、章节启动工作流、连载管理、审校，以及低 token 上下文装载编排**。

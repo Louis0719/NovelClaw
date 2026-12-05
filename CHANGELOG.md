@@ -6,6 +6,10 @@ This repository’s marketplace is the self-hosted `novelclaw-marketplace` in `c
 
 ## Unreleased
 
+- Restore the 天命 protocol from [zy-zmc/tianming-skill](https://github.com/zy-zmc/tianming-skill) `main` at `6a0fdd071f768b5e0dbf6a8ac3f7c1e8b3ff120f` into `skills/tianming-novel-system/` and `codex-marketplace/plugins/tianming-novel-system/skills/tianming-novel-system/`. Both copies match that commit. The plugin package version stays 1.0.0. No new GitHub Release.
+- The repository `LICENSE` stays MIT. The 天命 skill tree stays CC BY-NC-SA 4.0 (author 子夜), including its original `LICENSE`. The tianming plugin manifest `license` is `CC-BY-NC-SA-4.0`.
+- Docs: Codex 墨枢 is the daily writing path. The FastAPI workbench is long-form review only, and it is not that runtime. Drop 「9 维度淘汰制」 where no such checklist exists. 墨枢 scoring in the docs follows the shipped 14 项 / 7 维 list. Workbench review follows Evaluator / Judge. `avoid-ai-writing`, `writing-style`, `shuorenhua`, `novel-studio`, and `tianming-enhanced` stay incomplete and are not the main path. `review.md`, `adapt.md`, `platform-standards.md`, and `compliance.md` are still absent upstream and were not added.
+
 - novel-reader fetches public 番茄小说 and 七猫 book records and chapter catalogs, normalizes them, and can store that JSON. Locked chapters are not requested. This does not add a hit-rate dashboard.
 
 Documentation and packaging on `main` after tag `v0.3.1` (no newer GitHub Release):

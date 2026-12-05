@@ -1,6 +1,6 @@
 # 墨枢 NovelClaw Codex Marketplace
 
-> 中文网文写作 AI 插件生态 — 多Agent协同 · 去AI味 · 爆款方法论 · 天命评审
+> 中文网文写作 AI 插件生态 — 多Agent协同 · 去AI味 · 爆款方法论 · 天命协议
 
 通过 [OpenAI Codex CLI](https://github.com/openai/codex) 一键安装墨枢生态所有 AI 写作插件。
 
@@ -60,8 +60,8 @@ codex plugin marketplace upgrade novelclaw-marketplace  # 升级整个 marketpla
 
 ### 🖌️ 墨枢
 - 30字卖点 + 200字故事核方法论
-- 20项AI味自动检测标准
-- 9维度淘汰制评审 + 7维度雷达图
+- 14 项 AI 味检测 + 7 维雷达（节奏 / 词汇 / 句式 / 比喻 / 心理 / 细节 / 风格）
+- 没有「9 维度淘汰制」清单。Evaluator / Judge 属于本地 FastAPI 审阅工作台，不是这个 Codex 插件
 - 番茄/七猫/17K爆款逻辑内嵌
 - v2.2.1 成本控制：Haiku 默认打分、模型选择表、token 追踪（仓库 Release v0.3.1；插件版本号与仓库 Release 不是同一个数）
 
@@ -72,8 +72,9 @@ codex plugin marketplace upgrade novelclaw-marketplace  # 升级整个 marketpla
 
 ### 🌌 天命
 - 指令入口：大纲 → 规划 → 目录 → 草案 → 正文 → 体检 → 存档
-- 五份知识库文件由用户放在自己的项目里（《世界基石》《世界观规则》《角色档案》《档案事件》《文风样本》）
-- `core/`、`protocols/`、`kb-templates/` 等协议目录不在本仓库，插件不会装上这些文件
+- 插件内 `skills/tianming-novel-system/` 是上游 [tianming-skill](https://github.com/zy-zmc/tianming-skill) `6a0fdd071f768b5e0dbf6a8ac3f7c1e8b3ff120f` 的原文，含 `SKILL.md`、`core/`、`codex/`、`protocols/`、`aesthetic/`、`constants/`、`kb-templates/`、`examples/`、`scripts/`
+- 五份知识库文件仍由用户放在自己的项目里（《世界基石》《世界观规则》《角色档案》《档案事件》《文风样本》）
+- 许可是 CC BY-NC-SA 4.0（作者子夜）。仓库其余部分和本 marketplace 清单仍是 MIT
 
 ## 🛠️ 开发者
 
@@ -118,7 +119,9 @@ codex plugin remove your-plugin@novelclaw-marketplace  # 测完清理
 
 ## 📜 License
 
-MIT
+marketplace 清单是 MIT。仓库整体也是 MIT。
+
+`plugins/tianming-novel-system/skills/tianming-novel-system/` 是天命协议原文，许可为 CC BY-NC-SA 4.0，作者子夜。插件 `plugin.json` 的 `license` 是 `CC-BY-NC-SA-4.0`。这份 CC 许可不改写仓库根 `LICENSE`。
 
 ## 🔗 链接
 

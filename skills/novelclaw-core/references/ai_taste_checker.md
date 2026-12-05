@@ -1,6 +1,6 @@
 # 去AI味检测标准（AI Taste Checker）
 
-墨枢使用 RealtimeEditor 和 EvaluatorAgent 协作检测并修复文本中的 AI 感。本文档提取自 `realtime_editor.py` 和 `evaluator_agent.py`，列出完整的 20 项检测标准和修复方法。
+本文档提取自工作台的 `realtime_editor.py` 和 `evaluator_agent.py`，列出那套代码里的 20 项检测标准和修复方法。它是审阅参考，不是产品规则，也不是 Codex 墨枢的 14 项 / 7 维清单。工作台和 Codex 墨枢不是同一个运行时。
 
 ---
 
