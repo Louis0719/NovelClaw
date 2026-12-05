@@ -1,6 +1,6 @@
 # Privacy
 
-NovelClaw is a public MIT-licensed open-source project at [github.com/Louis0719/NovelClaw](https://github.com/Louis0719/NovelClaw). This file is the privacy notice for that repository and for the three plugins in the self-hosted Codex marketplace `novelclaw-marketplace` (`moshu`, `novel-reader`, `tianming-novel-system`).
+NovelClaw is a public open-source project at [github.com/Louis0719/NovelClaw](https://github.com/Louis0719/NovelClaw). The repository as a whole is MIT. The 天命 skill tree (`skills/tianming-novel-system/` and the same files inside the `tianming-novel-system` plugin) stays CC BY-NC-SA 4.0, author 子夜. This file is the privacy notice for that repository and for the three plugins in the self-hosted Codex marketplace `novelclaw-marketplace` (`moshu`, `novel-reader`, `tianming-novel-system`).
 
 There is no separate company, product account, or NovelClaw-operated server behind this repository. The names already used in the repo are the copyright line in `LICENSE` (“Louis Z”) and the marketplace author “Louis / 来财” ([github.com/Louis0719](https://github.com/Louis0719)).
 

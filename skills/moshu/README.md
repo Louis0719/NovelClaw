@@ -2,14 +2,14 @@
 
 > 「让AI像人一样写网文，而不是像AI一样写网文。」
 
-中文网文 AI 写作搭档。内置网文去 AI 味体系 + 爆款逻辑 + 天命写作流。
+中文网文 AI 写作搭档，也是本仓库的日常写作主路径。它跑在 Codex（或兼容的技能目录）里，不是 `skills/NovelClaw/` 的 FastAPI 审阅工作台。内置网文去 AI 味体系 + 爆款逻辑 + 天命写作流。
 
-当前技能版本：**2.2.1**，与 `codex-marketplace/plugins/moshu` 的 `SKILL.md` 一致，对应仓库 Release **v0.3.1**。
+当前技能版本：**2.2.1**，与 `codex-marketplace/plugins/moshu` 的 `SKILL.md` 一致，对应仓库 Release **v0.3.1**。没有升版本。
 
 ## 功能
 
 - **三流程写作体系**：立项 → 章节写作 → 自查
-- **14 维去 AI 味检测**：元叙事 / 系统文 / 都市文 / 词汇 / 节奏 / 过渡词…
+- **14 项去 AI 味检测**，另有 **7 维雷达**（节奏 / 词汇 / 句式 / 比喻 / 心理 / 细节 / 风格）。没有「9 维度淘汰制」清单
 - **改写三档位**：minimal / standard / aggressive
 - **记忆银行**：world_state.json + 伏笔追踪
 

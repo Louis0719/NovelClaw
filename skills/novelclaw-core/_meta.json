@@ -3,5 +3,5 @@
   "slug": "novelclaw-core",
   "version": "1.0.0",
   "publishedAt": 1722729600000,
-  "description": "墨枢核心写作能力：情节策略/章节起草/评估打分/去AI味检测/一致性检查/人物强化/世界观强化/动态记忆"
+  "description": "本地 FastAPI 审阅工作台能力摘录：情节策略/章节查看/Evaluator 与 Judge/去AI味检测/一致性检查/人物强化/世界观强化/动态记忆。不是 Codex 墨枢日常写作运行时。"
 }

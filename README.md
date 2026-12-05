@@ -23,12 +23,18 @@
 
 - 🏗️ **多 Agent 协同**：建筑师 / 写手 / 验证 / 审计 四角色分离，杜绝"自评自写"
 - 📖 **爆款方法论**：30 字卖点 + 200 字故事核 + 五幕大纲，结构化开书
-- 🚫 **去 AI 味**：20 项检测标准，自动识别并改写"机器腔"
-- 📊 **评审打分**：9 维度淘汰制 + 7 维度雷达图，每章可量化
+- 🚫 **去 AI 味**：墨枢 14 项检测，加上 7 维雷达（节奏 / 词汇 / 句式 / 比喻 / 心理 / 细节 / 风格）
+- 📊 **评审**：Codex 墨枢用这 14 项和 7 维。本地工作台的审阅是 Evaluator 与 Judge，没有一份名叫「9 维度淘汰制」的清单
 - 🧠 **记忆感知**：章节上下文自动继承，角色关系全局一致
 - 🔌 **Codex 兼容**：一行命令装进 OpenAI Codex CLI
 
 ---
+
+## 两条运行时
+
+日常写作的主路径是 **Codex 墨枢**（下面的方式 A）。`skills/NovelClaw/` 里的本地 FastAPI 工作台只做长篇审阅（章节、故事板、记忆）。它不是 Codex 墨枢，两者不是同一个运行时。
+
+`skills/avoid-ai-writing/`、`skills/writing-style/`、`skills/shuorenhua/`、`skills/novel-studio/`、`skills/tianming-enhanced/` 都不完整，不是日常写作主路径。
 
 ## 🚀 快速开始
 
@@ -89,7 +95,7 @@ A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自
 |------|------|------|
 | **🖌️ moshu** v2.2.1 | 中文网文爆款写作 AI 搭档 | Writing |
 | **📖 novel-reader** v1.0.0 | 17K 等平台网文内容抓取与清洗 | Productivity |
-| **🌌 tianming-novel-system** v1.0.0 | 长篇小说指令入口（知识库文件由用户自备） | Writing |
+| **🌌 tianming-novel-system** v1.0.0 | 天命协议（子夜，CC BY-NC-SA 4.0，随插件安装） | Writing |
 
 ---
 
@@ -112,8 +118,8 @@ A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自
 |------|------|
 | 立项 | 30字卖点 + 200字故事核 + 五幕大纲 |
 | 章节 | 章节启动 → 依赖图谱 → packet-first 单章写作 |
-| 评审 | 9维度淘汰制 + 7维度雷达图 |
-| 润色 | 20项 AI 味检测 + 自动改写 |
+| 评审 | 14 项检测 + 7 维雷达。没有「9 维度淘汰制」清单 |
+| 润色 | 14 项 AI 味检测 + 自动改写 |
 | 记忆 | 章节上下文继承 + 角色关系图 |
 | 风格 | 风格库采样 + 人物命名体系 |
 | 成本 | Haiku 默认打分；长章节和 aggressive 改写用 Sonnet（v2.2.1，随 Release v0.3.1） |
@@ -126,9 +132,15 @@ A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自
 
 ### 🌌 天命 Tianming Novel System v1.0.0
 
+插件包版本仍是 1.0.0。协议正文来自 [zy-zmc/tianming-skill](https://github.com/zy-zmc/tianming-skill) `main`（`6a0fdd071f768b5e0dbf6a8ac3f7c1e8b3ff120f`），作者 **子夜**，许可 **CC BY-NC-SA 4.0**。两份原文拷贝：
+
+- `skills/tianming-novel-system/`
+- `codex-marketplace/plugins/tianming-novel-system/skills/tianming-novel-system/`
+
 - **指令**：天命：大纲 → 规划 → 目录 → 草案 → 正文 → 体检 → 存档
-- **用户项目里的 5 个文件**：《世界基石》《世界观规则》《角色档案》《档案事件》《文风样本》（插件不附带这些正文）
-- 协议目录 `core/`、`codex/`、`protocols/`、`kb-templates/` 等不在本仓库，插件技能不会要求加载它们
+- 已随包带上的上游路径：`SKILL.md`、`core/`、`codex/`、`protocols/`、`aesthetic/`、`constants/`、`kb-templates/`、`examples/`、`scripts/`，以及 `【角色定义+创作规范】组合提示词/`、`作者（子夜）个人蒸馏.skill`
+- 用户项目里的 5 个文件仍由用户自备：《世界基石》《世界观规则》《角色档案》《档案事件》《文风样本》。`kb-templates/` 和 `examples/mini-volume/` 是模板和样例
+- 上游没有 `review.md`、`adapt.md`、`platform-standards.md`、`compliance.md`，本仓库没有补写。`skills/tianming-enhanced/` 仍然只有说明，不是主路径
 
 ---
 
@@ -172,13 +184,15 @@ codex-marketplace/
 | novel-reader / tianming 插件 | 1.0.0 / 1.0.0 |
 | 核心能力 | 19 项已就位 |
 | Codex 插件 | 3 个（仅本仓库 self-hosted marketplace） |
-| License | MIT |
+| License | 仓库 MIT；天命协议 CC BY-NC-SA 4.0（子夜） |
 
 ---
 
 ## 📜 License
 
-MIT © [Louis / 来财](https://github.com/Louis0719)
+仓库整体是 [MIT](LICENSE) © [Louis / 来财](https://github.com/Louis0719)。根目录 `LICENSE` 没有改。
+
+**天命**技能树不是 MIT。`skills/tianming-novel-system/` 和 Codex 插件里的同名技能目录，是上游 [tianming-skill](https://github.com/zy-zmc/tianming-skill) 的原文拷贝，许可为 **CC BY-NC-SA 4.0**，作者 **子夜**。两处都保留上游 `LICENSE`、版权声明和署名，没有把协议改成 MIT。插件清单 `.codex-plugin/plugin.json` 的 `license` 是 `CC-BY-NC-SA-4.0`。marketplace 清单本身仍是 MIT，这份 MIT 不覆盖天命协议文件。
 
 - [PRIVACY.md](PRIVACY.md)
 - [CHANGELOG.md](CHANGELOG.md)

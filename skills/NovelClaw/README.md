@@ -3,7 +3,7 @@
 <div align="center">
   <p>
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+">
-    <img src="https://img.shields.io/badge/FastAPI-Writing%20Workspace-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI writing workspace">
+    <img src="https://img.shields.io/badge/FastAPI-Long--Form%20Review-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI long-form review">
     <img src="https://img.shields.io/badge/Scope-Long--Form%20Fiction-F97316?style=for-the-badge" alt="Long-form fiction">
     <img src="https://img.shields.io/badge/Mode-Chapter%20Control%20%26%20Memory-0f766e?style=for-the-badge" alt="Chapter control and memory">
     <img src="https://img.shields.io/badge/Release-GitHub%20Safe-f59e0b?style=for-the-badge" alt="GitHub-safe release">
@@ -14,7 +14,7 @@
 
 
   <p>
-    💡 NovelClaw is the first long-form memory tool designed for fiction authors — it <strong>remembers every character detail, plot thread, and power system</strong> across all your chapters, so your 1M-word story stays consistent from start to finish.
+    💡 This directory is the local FastAPI <strong>long-form review</strong> workbench. It remembers character details, plot threads, and power rules so a long manuscript can be checked. Daily writing is the Codex plugin <strong>墨枢</strong> (<code>moshu</code>). That plugin and this server are not the same runtime.
   </p>
 
   <p>
@@ -45,7 +45,7 @@
 </div>
 
 > 🚀 **Local Preview**
-> 👀 Enter from **`http://127.0.0.1:8010/select-mode`**, then continue into **`http://127.0.0.1:8012/dashboard`** for the main NovelClaw workspace.
+> 👀 Enter from **`http://127.0.0.1:8010/select-mode`**, then continue into **`http://127.0.0.1:8012/dashboard`** for the long-form review workbench. Daily writing is Codex 墨枢, not this server.
 
 > 🌐 **Live Platform**
 > Read the [中文 README](README.zh-CN.md) for the same content in Chinese.
@@ -98,7 +98,7 @@ NovelClaw solves all three. It turns long-form writing into ongoing sessions, pe
   <em>No screenshot available yet — try the local stack below to inspect the UI directly.</em>
 </p>
 
-NovelClaw is built around a simple claim: long-form writing quality improves when drafting, review, and memory control are treated as a continuing workspace rather than a one-pass generation event. ✨
+This review workbench keeps manuscript, storyboard, and memory surfaces available across a long project. Daily drafting stays in Codex 墨枢. ✨
 
 ## Why It Stands Out ✨
 
@@ -119,7 +119,7 @@ NovelClaw is built around a simple claim: long-form writing quality improves whe
 - 📝 conversation sessions remain available as active writing context
 - 📌 chapter output, progress traces, and downloads stay inspectable throughout a run
 - 👤 world, character, style, and manuscript surfaces remain available for revision and continuation
-- 🔁 Portal and MultiAgent can assist with entry and preparation, but the main long-form control surface remains NovelClaw
+- 🔁 Portal and MultiAgent can assist with entry and preparation. Port 8012 is the long-form review surface, not the Codex 墨枢 writing runtime
 
 ## Workflow 🔄
 
@@ -131,11 +131,11 @@ NovelClaw is built around a simple claim: long-form writing quality improves whe
     </td>
     <td width="25%" valign="top">
       <h4>2. Prepare</h4>
-      <p>If needed, use the support layers for provider setup or faster idea refinement before moving into the main writing workspace.</p>
+      <p>If needed, use the support layers for provider setup or faster idea refinement before opening the long-form review workbench.</p>
     </td>
     <td width="25%" valign="top">
-      <h4>3. Draft</h4>
-      <p>Work inside NovelClaw to continue sessions, monitor runs, inspect chapter output, and steer manuscript development.</p>
+      <h4>3. Inspect</h4>
+      <p>Use this FastAPI workbench to inspect sessions, chapter output, and memory. Daily drafting runs in Codex 墨枢, a separate runtime.</p>
     </td>
     <td width="25%" valign="top">
       <h4>4. Review</h4>
@@ -221,7 +221,7 @@ MultiAgent  http://127.0.0.1:8011/dashboard
 NovelClaw   http://127.0.0.1:8012/dashboard
 ```
 
-✅ Recommended main path:
+✅ Review workbench entry (not the Codex 墨枢 daily-writing path):
 
 ```text
 http://127.0.0.1:8010/select-mode -> http://127.0.0.1:8012/dashboard
@@ -263,20 +263,20 @@ http://127.0.0.1:8010/select-mode -> http://127.0.0.1:8012/dashboard
 <a id="claw-mode-guide"></a>
 ## Claw Mode Guide 🛠️
 
-If your goal is to work inside the main NovelClaw writing workspace, the most practical operating path is:
+This guide operates the local FastAPI review workbench. Daily writing is Codex 墨枢, which does not run inside this server.
 
 1. Enter the workspace
    Start from `http://127.0.0.1:8010/select-mode`, choose `NovelClaw`, and continue into `http://127.0.0.1:8012/dashboard`.
 1. Configure models first
    Open `/console/models`, save an API key for an available provider, or add a custom provider if you do not want to use the default list. If no provider is configured, the chat workspace will remind you to finish this step first.
-1. Start a writing session
-   Open `/console/chat`, choose a provider, and submit an initial premise, tone, cast, or writing task. NovelClaw will open an active conversation thread, continue asking for refinement when needed, and let you hand the brief off to formal creation when the session is ready.
+1. Open a review session
+   Open `/console/chat`, choose a provider, and attach a premise or an existing chapter. Screens on this server are for long-form review. Daily chapter writing stays in Codex 墨枢.
 1. Track the active run
    Open `/console/tasks` or the linked job detail page to inspect run status, `worker.log`, `progress.log`, chapter output, and downloadable artifacts while the writing process is running.
 1. Review and continue
    Use `/console/manuscript/read` for chapter reading, `/console/storyboard` for outline and plot structure, and `/console/memory/banks` for memory inspection or edits. Then return to `/console/chat` to continue the same session instead of starting from scratch.
 
-In short: `Models` configures the writing stack, `Chat` starts and steers the session, `Runs` exposes execution state, and `Manuscript / Storyboard / Memory Banks` provide the main continuation surfaces after generation begins.
+In short: `Models` configures this workbench, `Chat` and `Runs` expose a review session, and `Manuscript / Storyboard / Memory Banks` are the review surfaces. This is not the Codex 墨枢 runtime.
 
 ## What You Get 🎁
 
@@ -305,7 +305,7 @@ In short: `Models` configures the writing stack, `Chat` starts and steers the se
 
 ## 9 Specialized Agents 🤖
 
-The writing workspace is driven by nine coordinated agents — each owns one craft so you can keep steering instead of fighting the model.
+The review workbench coordinates nine agents. Each agent still owns one craft. This table is the workbench roster, not a Codex 墨枢 checklist.
 
 | Agent | Responsibility |
 |---|---|
@@ -321,8 +321,8 @@ The writing workspace is driven by nine coordinated agents — each owns one cra
 
 In addition to the nine agents, two workspace features guard quality end-to-end:
 
-- 🔍 **De-AI Detector** — flags 20+ AI-tells (transition words, structural clichés, generic phrasing) and surfaces fix suggestions while drafting
-- 📊 **Hit-Rate Review** — 9-dimension elimination review with per-chapter scoring and pacing diagnostics, so weak drafts fail fast before they reach readers
+- 🔍 **Review signals** — Evaluator scores coherence, novelty, logic, pacing, and emotion. There is no separate 「9 维度淘汰制」 checklist in this app
+- 📊 **Candidate choice** — Judge scores relevance, coherence, empathy, surprise, creativity, and complexity when two drafts are close. Codex 墨枢's own list is 14 checks and a 7-dimension radar, and that list runs in Codex, not in this process
 
 ## Roadmap 🗺️
 
@@ -381,7 +381,7 @@ Representative `progress.log` events:
 |-- apps/
 |   |-- auth-portal/       # public entry layer
 |   |-- multiagent/        # optional fast ideation layer
-|   `-- novelclaw/         # main writing workspace
+|   `-- novelclaw/         # long-form review workbench
 |-- scripts/               # local bootstrap / start / stop helpers
 |-- docs/                  # screenshots and operator notes
 |-- infra/
@@ -399,7 +399,7 @@ Representative `progress.log` events:
 - upload source, docs, and infrastructure references only
 - keep real `.env` values and secrets outside the repository
 - do not commit runtime databases, restored snapshots, or local keys after running the stack
-- treat `/dashboard` as the main product route and `/select-mode` as its public entry
+- treat `/dashboard` as the review workbench route and `/select-mode` as its public entry
 
 See the Quick Start and Runtime Artifacts sections above for operator-focused details.
 
@@ -411,4 +411,4 @@ See the Quick Start and Runtime Artifacts sections above for operator-focused de
 ## Documentation 📚
 
 - 🇨🇳 Chinese README: [README.zh-CN.md](README.zh-CN.md)
-- ⚖️ License: [MIT](LICENSE)
+- ⚖️ License: [MIT](LICENSE) for this workbench. The 天命 protocol elsewhere in the repository stays CC BY-NC-SA 4.0 (author 子夜).

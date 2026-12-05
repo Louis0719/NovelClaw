@@ -7,8 +7,9 @@ It provides:
 - Secure API key storage (encrypted at rest)
 - Per-user generation jobs from a web UI
 - Local SQLite by default (easy to run), upgradeable to PostgreSQL on server
-- Job execution via isolated subprocess worker that calls the same backend pipeline
-  (`Config + CompositiveExecutor`) as your project main flow
+- Job execution via isolated subprocess worker that calls this workbench's own pipeline
+  (`Config + CompositiveExecutor`). This FastAPI app is the long-form review workbench.
+  Daily writing is the Codex 墨枢 plugin, a separate runtime.
 
 ## 1) Install
 
