@@ -24,7 +24,7 @@
 - 🏗️ **多 Agent 协同**：建筑师 / 写手 / 验证 / 审计 四角色分离，杜绝"自评自写"
 - 📖 **爆款方法论**：30 字卖点 + 200 字故事核 + 五幕大纲，结构化开书
 - 🚫 **去 AI 味**：墨枢 14 项检测，加上 7 维雷达（节奏 / 词汇 / 句式 / 比喻 / 心理 / 细节 / 风格）
-- 📊 **评审**：Codex 墨枢用这 14 项和 7 维。本地工作台的审阅是 Evaluator 与 Judge，没有一份名叫「9 维度淘汰制」的清单
+- 📊 **评审**：先看好看不好看，再看连续性和细纲，再跑 14 项和 7 维，最后看尺度。去 AI 味的标准仍是这 14 项和 7 维。本地工作台的审阅是 Evaluator 与 Judge，没有一份名叫「9 维度淘汰制」的清单
 - 🧠 **记忆感知**：章节上下文自动继承，角色关系全局一致
 - 🔌 **Codex 兼容**：一行命令装进 OpenAI Codex CLI
 
@@ -61,7 +61,7 @@ codex plugin list   # 应看到 moshu@novelclaw-marketplace installed: true
 ```bash
 git clone https://github.com/Louis0719/NovelClaw.git
 cd NovelClaw
-# skills/moshu/SKILL.md 与 marketplace 插件同为 moshu 2.2.1
+# skills/moshu/SKILL.md 与 marketplace 插件同为 moshu 2.2.2
 ```
 
 ---
@@ -82,7 +82,7 @@ playwright install chromium
 ```
 
 **Q4: 怎么升级已经装上的插件？**
-A: `codex plugin upgrade moshu@novelclaw-marketplace`，或 `codex plugin marketplace upgrade novelclaw-marketplace`。当前 GitHub Release 是 **v0.3.1**，marketplace 里的 moshu 是 **2.2.1**（novel-reader 与 tianming 仍是 1.0.0）。v0.2.1 修过 `marketplace.json` 的 authPolicy，字段只能是 `ON_INSTALL` 或 `ON_USE`。
+A: `codex plugin upgrade moshu@novelclaw-marketplace`，或 `codex plugin marketplace upgrade novelclaw-marketplace`。当前仓库里的 moshu 技能是 **2.2.2**。已发布的 GitHub Release 仍是 **v0.3.1**，当时带的是 moshu 2.2.1（novel-reader 与 tianming 仍是 1.0.0）。v0.2.1 修过 `marketplace.json` 的 authPolicy，字段只能是 `ON_INSTALL` 或 `ON_USE`。
 
 **Q5: 装好后怎么在 Codex 里调用？**
 A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自动触发。
@@ -93,7 +93,7 @@ A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自
 
 | 插件 | 简介 | 类别 |
 |------|------|------|
-| **🖌️ moshu** v2.2.1 | 中文网文爆款写作 AI 搭档 | Writing |
+| **🖌️ moshu** v2.2.2 | 中文网文爆款写作 AI 搭档 | Writing |
 | **📖 novel-reader** v1.0.0 | 17K 等平台网文内容抓取与清洗 | Productivity |
 | **🌌 tianming-novel-system** v1.0.0 | 天命协议（子夜，CC BY-NC-SA 4.0，随插件安装） | Writing |
 
@@ -105,7 +105,7 @@ A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自
 
 ## 🎯 核心能力
 
-### 🖌️ 墨枢 Moshu v2.2.1
+### 🖌️ 墨枢 Moshu v2.2.2
 
 **触发条件**
 
@@ -118,11 +118,11 @@ A: 在 Codex 对话里说 "写小说"、"去AI味"、"评审" 等，墨枢会自
 |------|------|
 | 立项 | 30字卖点 + 200字故事核 + 五幕大纲 |
 | 章节 | 章节启动 → 依赖图谱 → packet-first 单章写作 |
-| 评审 | 14 项检测 + 7 维雷达。没有「9 维度淘汰制」清单 |
+| 评审 | 先看好看（场景卡、对白、章末），再看连续性与细纲，再跑 14 项检测 + 7 维雷达，最后看尺度。14 项和 7 维仍是去 AI 味标准。没有「9 维度淘汰制」清单 |
 | 润色 | 14 项 AI 味检测 + 自动改写 |
 | 记忆 | 章节上下文继承 + 角色关系图 |
 | 风格 | 风格库采样 + 人物命名体系 |
-| 成本 | Haiku 默认打分；长章节和 aggressive 改写用 Sonnet（v2.2.1，随 Release v0.3.1） |
+| 成本 | Haiku 默认打分；长章节和 aggressive 改写用 Sonnet（自 v2.2.1 起，随 Release v0.3.1） |
 
 ### 📖 Novel Reader v1.0.0
 
@@ -180,7 +180,7 @@ codex-marketplace/
 | 维度 | 数值 |
 |------|------|
 | 仓库 Release | v0.3.1 |
-| moshu 插件 | 2.2.1 |
+| moshu 插件 | 2.2.2 |
 | novel-reader / tianming 插件 | 1.0.0 / 1.0.0 |
 | 核心能力 | 19 项已就位 |
 | Codex 插件 | 3 个（仅本仓库 self-hosted marketplace） |

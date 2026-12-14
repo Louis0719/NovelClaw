@@ -52,7 +52,7 @@ codex plugin marketplace upgrade novelclaw-marketplace  # 升级整个 marketpla
 
 | 插件 | 版本 | 类别 | 简介 |
 |------|------|------|------|
-| **moshu** 墨枢 | 2.2.1 | Writing | 中文网文爆款写作 AI 搭档 |
+| **moshu** 墨枢 | 2.2.2 | Writing | 中文网文爆款写作 AI 搭档 |
 | **novel-reader** | 1.0.0 | Productivity | 国内小说网站内容抓取 |
 | **tianming-novel-system** 天命 | 1.0.0 | Writing | 长篇小说协同创作系统 |
 
@@ -61,9 +61,11 @@ codex plugin marketplace upgrade novelclaw-marketplace  # 升级整个 marketpla
 ### 🖌️ 墨枢
 - 30字卖点 + 200字故事核方法论
 - 14 项 AI 味检测 + 7 维雷达（节奏 / 词汇 / 句式 / 比喻 / 心理 / 细节 / 风格）
+- 章节评审顺序：好看 → 连续性与细纲 → 14 项 / 7 维 → 尺度。14 项和 7 维不改
 - 没有「9 维度淘汰制」清单。Evaluator / Judge 属于本地 FastAPI 审阅工作台，不是这个 Codex 插件
 - 番茄/七猫/17K爆款逻辑内嵌
-- v2.2.1 成本控制：Haiku 默认打分、模型选择表、token 追踪（仓库 Release v0.3.1；插件版本号与仓库 Release 不是同一个数）
+- v2.2.2 把场景卡、对白、物件和章末并进写作与评审。成人向仍默认关闭。已发布的仓库 Release 仍是 v0.3.1（当时的 moshu 是 2.2.1）
+- v2.2.1 成本控制：Haiku 默认打分、模型选择表、token 追踪（插件版本号与仓库 Release 不是同一个数）
 
 ### 📖 Novel Reader
 - Playwright 驱动 17K 主力站
