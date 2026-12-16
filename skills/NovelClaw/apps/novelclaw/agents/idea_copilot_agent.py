@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from config import Config
+from content_policy import project_fields_from_state
 from utils.language_detector import detect_language
 from utils.llm_client import LLMClient
 
@@ -146,6 +147,11 @@ def load_state(raw: str) -> Dict[str, Any]:
         "ui_language": "en",
         "translation_mode": "follow_input",
         "generation_preferences": default_generation_preferences(),
+        "content_rating": "general",
+        "adult_mode": project_fields_from_state({}).get("adult_mode"),
+        "characters": [],
+        "sexual_content": False,
+        "project_state": project_fields_from_state({}),
         "reply_pending": False,
         "reply_error": "",
         "reply_started_at": "",
@@ -168,6 +174,12 @@ def load_state(raw: str) -> Dict[str, Any]:
     out["ui_language"] = str(data.get("ui_language") or "en").lower()
     out["translation_mode"] = str(data.get("translation_mode") or "follow_input")
     out["generation_preferences"] = normalize_generation_preferences(data.get("generation_preferences"))
+    stored = project_fields_from_state(data)
+    out["content_rating"] = stored.get("content_rating", "general")
+    out["adult_mode"] = stored.get("adult_mode")
+    out["characters"] = stored.get("characters") or []
+    out["sexual_content"] = bool(stored.get("sexual_content"))
+    out["project_state"] = stored
     out["reply_pending"] = bool(data.get("reply_pending") or False)
     out["reply_error"] = str(data.get("reply_error") or "")
     out["reply_started_at"] = str(data.get("reply_started_at") or "")
@@ -179,6 +191,7 @@ def load_state(raw: str) -> Dict[str, Any]:
 
 
 def dump_state(state: Dict[str, Any]) -> str:
+    stored = project_fields_from_state(state)
     payload = {
         "version": 3,
         "messages": state.get("messages", []),
@@ -189,6 +202,11 @@ def dump_state(state: Dict[str, Any]) -> str:
         "ui_language": state.get("ui_language", "en"),
         "translation_mode": state.get("translation_mode", "follow_input"),
         "generation_preferences": normalize_generation_preferences(state.get("generation_preferences")),
+        "content_rating": stored.get("content_rating", "general"),
+        "adult_mode": stored.get("adult_mode"),
+        "characters": stored.get("characters") or [],
+        "sexual_content": bool(stored.get("sexual_content")),
+        "project_state": stored,
         "reply_pending": bool(state.get("reply_pending") or False),
         "reply_error": str(state.get("reply_error") or ""),
         "reply_started_at": str(state.get("reply_started_at") or ""),

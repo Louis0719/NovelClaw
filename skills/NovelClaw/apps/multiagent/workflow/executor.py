@@ -1,7 +1,7 @@
 ﻿"""
 任务执行模块 (Compositive Executor)
 """
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import math
 from config import Config
 import json
@@ -20,6 +20,7 @@ from agents.character_agent import CharacterAgent
 from agents.world_agent import WorldAgent
 from agents.retrieval_agent import RetrievalAgent
 from agents.writer_agent import WriterAgent
+from content_policy import ContentPolicyError, normalize_project_state, project_state_memory, run_checkpoint
 import re
 
 
@@ -65,6 +66,7 @@ class CompositiveExecutor:
         self.organizer = AdaptiveOrganizer(config, self.llm_client)
         self.chapter_counter = 0  # 章节计数器，用于长篇分章
         self.main_characters: List[str] = []  # 锁定的主角姓名锚点
+        self.project_state = normalize_project_state(None)
         
         # 初始化所有Agent（仅动态 memory，不使用静态知识库）
         self.agents = {
@@ -74,6 +76,33 @@ class CompositiveExecutor:
             "retrieval": RetrievalAgent(config, self.llm_client, self.retriever, self.memory_system, self.static_kb),
             "writer": WriterAgent(config, self.llm_client, self.retriever, self.memory_system, self.static_kb),
         }
+
+    def _sync_project_state(self, project_state: Any, topic: str) -> None:
+        self.project_state = normalize_project_state(project_state)
+        content, metadata = project_state_memory(self.project_state)
+        try:
+            self.memory_system.store_claw_memory(
+                "world_state",
+                content,
+                topic or "global",
+                metadata=metadata,
+                store_vector=False,
+            )
+        except Exception:
+            pass
+
+    def _guard_checkpoint(self, stage: str, deai_report: Optional[Dict] = None) -> None:
+        decision = run_checkpoint(
+            stage,
+            self.project_state,
+            characters=self.project_state.get("characters"),
+            sexual_content=bool(self.project_state.get("sexual_content")),
+            deai_report=deai_report,
+            language=getattr(self, "lang", "zh"),
+        )
+        if not decision.allowed:
+            message = decision.suggestions[0] if decision.suggestions else "adult-writing checkpoint refused this step"
+            raise ContentPolicyError(message)
 
     def _set_language(self, lang: str):
         """Set runtime language and sync to config so downstream prompts switch."""
@@ -175,7 +204,8 @@ You are writing segment {idx+1}/{seg_count} of a long English story. Continue th
         initial_knowledge: Optional[str] = None,
         genre: Optional[str] = None,
         style_tags: Optional[List[str]] = None,
-        auto_analyze: bool = True
+        auto_analyze: bool = True,
+        project_state: Optional[Dict] = None,
     ) -> Dict:
         """
         生成长文本
@@ -193,6 +223,7 @@ You are writing segment {idx+1}/{seg_count} of a long English story. Continue th
         Returns:
             生成结果
         """
+        self.project_state = normalize_project_state(project_state)
         # Detect language when in auto mode to switch prompts/output
         if getattr(self.config, "language", "auto") == "auto":
             detected = detect_language(idea)
@@ -553,6 +584,8 @@ You are writing segment {idx+1}/{seg_count} of a long English story. Continue th
                 print("[RealtimeEditor] ✓ 已应用修改")
             else:
                 round_results_for_eval = round_results
+            deai_report = {"modifications": modifications, "consistency": consistency_result}
+            self._guard_checkpoint("after_deai_check", deai_report=deai_report)
             # 将本章最终文本写入记忆（修改后版本）
             story_text = self._sanitize_chapter_text(story_text, self.chapter_counter)
             try:
@@ -1000,6 +1033,8 @@ Output:
         target_length: int
     ) -> str:
         """生成全局大纲（章节结构），作为长篇一致性锚点"""
+        self._sync_project_state(self.project_state, topic)
+        self._guard_checkpoint("before_chapter_outline")
         style = ", ".join(style_tags or [])
         est = self._estimate_chapter_count(target_length)
         low = max(5, est - 1)
@@ -1253,6 +1288,7 @@ Text:
         """
         基于全局大纲，用 Agent 生成章节大纲并写入 memory，供后续章节写作使用。
         """
+        self._guard_checkpoint("before_chapter_outline")
         try:
             chapters = self._generate_chapter_outlines_by_agent(global_outline, topic, genre=genre, style_tags=style_tags)
         except Exception:
