@@ -8,6 +8,7 @@
       <div class="world-header-kicker">{{ ui_text('14 世界观', '14 World') }}</div>
       <h1>{{ ui_text('世界设定与事实', 'World Settings & Facts') }}</h1>
       <p>{{ ui_text('Claw 当前掌握的世界设定卡与连续性事实。这些信息会在每次写作时被引用。', 'World settings and continuity facts Claw knows and references every time it writes.') }}</p>
+      <p class="muted">content_rating: {{ content_rating }}</p>
     </div>
     <div class="world-header-actions">
       <a class="btn btn-outline btn-xs" href="{{ app_path('/console/chat') }}{% if active_session %}?session_id={{ active_session.id }}{% endif %}">{{ ui_text('返回对话', 'Back to chat') }}</a>

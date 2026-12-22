@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from config import Config
+from content_policy import project_fields_from_state
 from utils.llm_client import LLMClient
 
 
@@ -85,7 +86,18 @@ def _to_provider_runtime(spec: Any) -> ProviderRuntime:
 
 
 def load_state(raw: str) -> Dict[str, Any]:
-    base: Dict[str, Any] = {"version": 1, "messages": [], "refined_idea": "", "round": 0}
+    stored_default = project_fields_from_state({})
+    base: Dict[str, Any] = {
+        "version": 1,
+        "messages": [],
+        "refined_idea": "",
+        "round": 0,
+        "content_rating": stored_default.get("content_rating", "general"),
+        "adult_mode": stored_default.get("adult_mode"),
+        "characters": [],
+        "sexual_content": False,
+        "project_state": stored_default,
+    }
     if not raw:
         return base
     try:
@@ -103,15 +115,27 @@ def load_state(raw: str) -> Dict[str, Any]:
         out["round"] = max(0, int(data.get("round") or 0))
     except Exception:
         out["round"] = 0
+    stored = project_fields_from_state(data)
+    out["content_rating"] = stored.get("content_rating", "general")
+    out["adult_mode"] = stored.get("adult_mode")
+    out["characters"] = stored.get("characters") or []
+    out["sexual_content"] = bool(stored.get("sexual_content"))
+    out["project_state"] = stored
     return out
 
 
 def dump_state(state: Dict[str, Any]) -> str:
+    stored = project_fields_from_state(state)
     payload = {
         "version": 1,
         "messages": state.get("messages", []),
         "refined_idea": state.get("refined_idea", ""),
         "round": int(state.get("round", 0) or 0),
+        "content_rating": stored.get("content_rating", "general"),
+        "adult_mode": stored.get("adult_mode"),
+        "characters": stored.get("characters") or [],
+        "sexual_content": bool(stored.get("sexual_content")),
+        "project_state": stored,
     }
     return json.dumps(payload, ensure_ascii=False)
 

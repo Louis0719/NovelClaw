@@ -37,6 +37,15 @@ from agents.idea_copilot_agent import (
     merge_generation_preferences,
     normalize_generation_preferences,
 )
+from content_policy import (
+    ContentPolicyError,
+    accept_project_state,
+    apply_project_fields,
+    checkpoint_after_project_confirmation,
+    content_rating_from_blob,
+    ensure_project_state_column,
+    normalize_project_state,
+)
 from .db import SessionLocal, engine, get_db, open_auth_db
 from .job_runner import run_generation_job
 from .models import ApiCredential, Base, CapabilityPreference, GenerationJob, IdeaCopilotSession, ProviderConfig, User
@@ -419,6 +428,9 @@ SHARED_PORTAL_PATHS = {
 @app.on_event("startup")
 def startup() -> None:
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        if conn.dialect.name == "sqlite":
+            ensure_project_state_column(conn)
     # Recover jobs left in non-terminal state after a server/process restart.
     # Note: web jobs run in daemon threads; after restart those threads are gone.
     with SessionLocal() as db:
@@ -2025,6 +2037,8 @@ def _console_context(request: Request, db: Session, user: User, active_nav: str)
         ui_language,
         download_job_id=int(chat_session.final_job_id or 0) if chat_session and chat_session.final_job_id else 0,
     )
+    content_rating = str(normalize_project_state(session_state).get("content_rating") or "general")
+    workspace_bootstrap["content_rating"] = content_rating
     agent_runtime = _build_agent_runtime(_build_agent_catalog(), capability_catalog, story_assets, memory_overview, ui_language)
     style_profile = _build_style_profile(chat_session, latest_turn)
     model_overview = _build_model_overview(provider_specs, cred_map, custom_providers, ui_language)
@@ -2080,6 +2094,7 @@ def _console_context(request: Request, db: Session, user: User, active_nav: str)
         "memory_overview": memory_overview,
         "memory_bank_cards": memory_bank_cards,
         "memory_bank_groups": memory_bank_groups,
+        "content_rating": content_rating,
         "workspace_bootstrap": workspace_bootstrap,
         "agent_catalog": agent_catalog,
         "agent_runtime": agent_runtime,
@@ -2508,6 +2523,14 @@ def _assistant_turn_indicates_generation(turn: Dict[str, object]) -> bool:
     return False
 
 
+def checkpoint_project_confirmation(state: Dict[str, object]) -> Dict[str, object]:
+    decision = checkpoint_after_project_confirmation(state, language=str(state.get("preferred_language") or "zh"))
+    if not decision.allowed:
+        message = decision.suggestions[0] if decision.suggestions else "adult-writing checkpoint refused project confirmation"
+        raise ValueError(message)
+    return apply_project_fields(dict(state), decision)
+
+
 def _start_generation_from_idea_session(db: Session, session: IdeaCopilotSession, user_id: int) -> GenerationJob:
     if session.final_job_id:
         existing = db.get(GenerationJob, session.final_job_id)
@@ -2519,7 +2542,17 @@ def _start_generation_from_idea_session(db: Session, session: IdeaCopilotSession
     if not final_idea.strip():
         raise ValueError("Final idea is empty")
 
-    job = _create_generation_job(db, user_id, session.provider, final_idea, commit=False)
+    state = checkpoint_project_confirmation(state)
+    session.conversation_json = dump_state(state)
+    final_idea = build_generation_idea(session.original_idea, state)
+    job = _create_generation_job(
+        db,
+        user_id,
+        session.provider,
+        final_idea,
+        project_state=state.get("project_state"),
+        commit=False,
+    )
     session.status = "confirmed"
     session.final_job_id = job.id
     session.refined_idea = str(state.get("refined_idea") or session.refined_idea or session.original_idea)
@@ -2679,12 +2712,14 @@ def _create_generation_job(
     provider: str,
     idea: str,
     *,
+    project_state: Optional[dict] = None,
     commit: bool = True,
 ) -> GenerationJob:
     job = GenerationJob(
         user_id=user_id,
         provider=provider,
         idea=idea,
+        project_state_json=json.dumps(normalize_project_state(project_state or {}), ensure_ascii=False),
         status="queued",
     )
     db.add(job)
@@ -2913,6 +2948,7 @@ def _api_job_payload(job: GenerationJob, *, include_logs: bool = False) -> Dict[
         "created_at": job.created_at.isoformat() if job.created_at else "",
         "updated_at": job.updated_at.isoformat() if job.updated_at else "",
         "finished_at": job.finished_at.isoformat() if job.finished_at else "",
+        "content_rating": content_rating_from_blob(getattr(job, "project_state_json", "") or ""),
         "chapter_count": progress["chapter_count"],
         "progress_snapshot": progress["progress_snapshot"],
     }
@@ -3011,7 +3047,11 @@ async def api_v1_create_story(request: Request, _: None = Depends(_require_agent
     payload = await _json_payload(request)
     provider = _select_agent_provider(db, user.id, _payload_text(payload, "provider"))
     idea = _build_agent_idea(payload)
-    job = _create_generation_job(db, user.id, provider, idea)
+    try:
+        project_state = accept_project_state(payload)
+    except ContentPolicyError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    job = _create_generation_job(db, user.id, provider, idea, project_state=project_state)
     if _payload_bool(payload.get("start"), default=_payload_bool(payload.get("auto_start"), default=False)):
         job = _start_agent_job(db, user.id, job)
     return JSONResponse(_api_job_payload(job), status_code=status.HTTP_201_CREATED)
